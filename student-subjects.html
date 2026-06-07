@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | My Subjects</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header {
+      padding: 2.5rem 2.5rem 0;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .page-header h1 { font-family: 'Sora', sans-serif; font-size: 1.7rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .page-header p  { color: var(--muted); font-size: 0.95rem; }
+
+    .subjects-container { padding: 2rem 2.5rem; max-width: 1300px; margin: 0 auto; }
+
+    /* Filter tabs */
+    .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .filter-tab {
+      padding: 0.45rem 1.1rem;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .filter-tab:hover { color: var(--white); border-color: var(--indigo); }
+    .filter-tab.active { background: linear-gradient(135deg, var(--indigo), var(--violet)); color: white; border-color: transparent; }
+
+    /* Section heading */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    /* Netacad-style subject cards */
+    .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+
+    .netacad-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      position: relative;
+    }
+    .netacad-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(10,35,83,0.65); border-color: rgba(86,225,233,0.4); }
+
+    /* Card illustration header */
+    .card-illustration {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-illustration .subject-emoji {
+      font-size: 4.5rem;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.4));
+    }
+
+    .card-illustration .bg-glow {
+      position: absolute;
+      inset: 0;
+      opacity: 0.35;
+    }
+
+    .illus-chemistry .bg-glow { background: radial-gradient(circle at 50% 50%, #5B58EB, #BB63FF, transparent 70%); }
+    .illus-physics   .bg-glow { background: radial-gradient(circle at 50% 50%, #56E1E9, #5B58EB, transparent 70%); }
+    .illus-math      .bg-glow { background: radial-gradient(circle at 50% 50%, #BB63FF, #ff7eb3, transparent 70%); }
+    .illus-english   .bg-glow { background: radial-gradient(circle at 50% 50%, #34d399, #56E1E9, transparent 70%); }
+
+    /* dots pattern */
+    .card-illustration::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                        radial-gradient(1.5px 1.5px at 15% 75%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 55% 85%, rgba(255,255,255,0.3) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .card-info { padding: 1.25rem; }
+    .card-curriculum { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
+    .card-name { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--white); margin-bottom: 0.25rem; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-bottom: 1rem; }
+
+    .card-meta { display: flex; gap: 1rem; margin-bottom: 1rem; }
+    .card-meta-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .card-meta-item span:first-child { font-size: 0.9rem; }
+
+    .card-progress-row { margin-bottom: 1.1rem; }
+    .card-pct { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 0.4rem; color: var(--muted); font-weight: 600; }
+    .card-pct span:last-child { color: var(--cyan); }
+
+    .card-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+    /* Locked card overlay */
+    .card-locked-banner {
+      background: rgba(10,35,83,0.85);
+      border-top: 1px solid var(--glass-border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Upcoming events card */
+    .events-card .event-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(136,153,187,0.12);
+    }
+    .events-card .event-item:last-child { border-bottom: none; }
+    .event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .event-name { font-weight: 600; font-size: 0.88rem; }
+    .event-date { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="nav-bar">
+    <a href="student-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="student-dashboard.html">Dashboard</a></li>
+      <li><a href="student-subjects.html" class="active">Subjects</a></li>
+      
+      <li><a href="student-hellp.html">Help</a></li>
+      <li><a href="student-feedback.html">Feedback</a></li>
+      <li><a href="student-profile.html">Profile</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="page-header fade-up">
+    <div class="badge badge-indigo" style="margin-bottom:0.75rem;">IGCSE · Form 4 · 2025</div>
+    <h1>📚 My Subjects</h1>
+    <p>Click any enrolled subject to open the study room.</p>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subjects-container">
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs fade-up-1">
+      <button class="filter-tab active">All Subjects</button>
+      <button class="filter-tab">Enrolled</button>
+      <button class="filter-tab">Available</button>
+      <button class="filter-tab">Locked</button>
+    </div>
+
+    <!-- Enrolled -->
+    <div class="section-label fade-up-1">Enrolled Subjects (2)</div>
+    <div class="subjects-grid fade-up-2">
+
+      <!-- Chemistry -->
+      <div class="netacad-card">
+        <div class="card-illustration illus-chemistry">
+          <div class="bg-glow"></div>
+          <span class="subject-emoji">⚗️</span>
+        </div>
+        <div class="card-info">
+          <div class="card-curriculum">Cambridge IGCSE · Science</div>
+          <div class="card-name">Chemistry</div>
+          <div class="card-desc">From atomic structure to organic chemistry — the complete IGCSE syllabus with real exam-style practice.</div>
+          <div class="card-meta">
+            <div class="card-meta-item"><span>📖</span><span>9 Units</span></div>
+            <div class="card-meta-item"><span>❓</span><span>120+ Questions</span></div>
+            <div class="card-meta-item"><span>⏱️</span><span>~18 hrs</span></div>
+          </div>
+          <div class="card-progress-row">
+            <div class="card-pct"><span>Your Progress</span><span>38%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:38%"></div></div>
+          </div>
+          <div class="card-actions">
+            <a href="chemistry-student.html" class="btn-primary" style="flex:1;justify-content:center;">▶ Continue</a>
+            <a href="student-quiz.html?subject=chemistry" class="btn-secondary">Quiz</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Physics -->
+      <div class="netacad-card">
+        <div class="card-illustration illus-physics">
+          <div class="bg-glow"></div>
+          <span class="subject-emoji">⚡</span>
+        </div>
+        <div class="card-info">
+          <div class="card-curriculum">Cambridge IGCSE · Science</div>
+          <div class="card-name">Physics</div>
+          <div class="card-desc">Forces, energy, waves, electricity — master the physical world with structured notes and timed assessments.</div>
+          <div class="card-meta">
+            <div class="card-meta-item"><span>📖</span><span>8 Units</span></div>
+            <div class="card-meta-item"><span>❓</span><span>100+ Questions</span></div>
+            <div class="card-meta-item"><span>⏱️</span><span>~16 hrs</span></div>
+          </div>
+          <div class="card-progress-row">
+            <div class="card-pct"><span>Your Progress</span><span>22%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:22%"></div></div>
+          </div>
+          <div class="card-actions">
+            <a href="physics-student.html" class="btn-primary" style="flex:1;justify-content:center;">▶ Continue</a>
+            <a href="student-quiz.html?subject=physics" class="btn-secondary">Quiz</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Locked -->
+    <div class="section-label fade-up-3">Not Enrolled (2)</div>
+    <div class="subjects-grid fade-up-3">
+
+      <!-- Mathematics -->
+      <div class="netacad-card" id="mathCard" style="opacity:0.6;">
+        <div class="card-illustration illus-math">
+          <div class="bg-glow"></div>
+          <span class="subject-emoji">📐</span>
+        </div>
+        <div class="card-info">
+          <div class="card-curriculum">Cambridge IGCSE · Mathematics</div>
+          <div class="card-name">Mathematics</div>
+          <div class="card-desc">Algebra, geometry, statistics, and calculus foundations. Complete IGCSE 0580 syllabus coverage.</div>
+          <div class="card-meta">
+            <div class="card-meta-item"><span>📖</span><span>11 Units</span></div>
+            <div class="card-meta-item"><span>❓</span><span>150+ Questions</span></div>
+            <div class="card-meta-item"><span>⏱️</span><span>~24 hrs</span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-ghost" style="flex:1;justify-content:center;cursor:not-allowed;">🔒 Not Enrolled</button>
+          </div>
+        </div>
+        <div class="card-locked-banner">🔒 Contact your tutor to enrol in this subject</div>
+      </div>
+
+      <!-- English -->
+      <div class="netacad-card" style="opacity:0.6;">
+        <div class="card-illustration illus-english">
+          <div class="bg-glow"></div>
+          <span class="subject-emoji">📖</span>
+        </div>
+        <div class="card-info">
+          <div class="card-curriculum">Cambridge IGCSE · English</div>
+          <div class="card-name">English Language</div>
+          <div class="card-desc">Reading comprehension, directed writing, composition, and summary skills for IGCSE 0500.</div>
+          <div class="card-meta">
+            <div class="card-meta-item"><span>📖</span><span>7 Units</span></div>
+            <div class="card-meta-item"><span>❓</span><span>80+ Questions</span></div>
+            <div class="card-meta-item"><span>⏱️</span><span>~14 hrs</span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-ghost" style="flex:1;justify-content:center;cursor:not-allowed;">🔒 Not Enrolled</button>
+          </div>
+        </div>
+        <div class="card-locked-banner">🔒 Contact your tutor to enrol in this subject</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Filter tabs
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Math enrolment check
+  if (localStorage.getItem('sarahMathEnrolled') === 'true') {
+    const mc = document.getElementById('mathCard');
+    if (mc) {
+      mc.style.opacity = '1';
+      mc.querySelector('.card-locked-banner').remove();
+      mc.querySelector('.card-actions').innerHTML = '<a href="student-subjects.html" class="btn-primary" style="flex:1;justify-content:center;">▶ Start Learning</a>';
+    }
+  }
+
+  // Access guard — if student tries to type in URL of locked subject
+  function guardSubject(enrolled, subject) {
+    if (!enrolled) {
+      alert('Access Denied: You are not enrolled in ' + subject + ' yet.');
+      window.location.href = 'student-subjects.html';
+    }
+  }
+</script>
+</body>
+</html>

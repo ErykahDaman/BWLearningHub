@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | IGCSE Chemistry</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .subject-layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; min-height: calc(100vh - 65px); }
+
+    /* Chapter Sidebar */
+    .chapter-sidebar {
+      background: rgba(10,35,83,0.85);
+      border-right: 1px solid var(--glass-border);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 65px;
+      height: calc(100vh - 65px);
+      overflow-y: auto;
+      backdrop-filter: blur(16px);
+    }
+
+    .sidebar-subject-header { margin-bottom: 1.5rem; padding: 0 0.5rem; }
+    .sidebar-subject-header .emoji { font-size: 2rem; display: block; margin-bottom: 0.4rem; }
+    .sidebar-subject-header h3 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .sidebar-subject-header .prog-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+    .sidebar-section-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 0.75rem 0.5rem 0.4rem; }
+
+    /* Main content panel */
+    .content-panel { padding: 2rem 2.5rem; max-width: 900px; }
+
+    /* Chapter content header */
+    .content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .content-header h2 { font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .content-header .chapter-type { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.2rem; }
+
+    /* Chapter nav buttons */
+    .chapter-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--glass-border); }
+
+    /* Section title cards within lesson */
+    .unit-card {
+      background: linear-gradient(135deg, rgba(91,88,235,0.12), rgba(187,99,255,0.08));
+      border: 1px solid rgba(91,88,235,0.25);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .unit-card .unit-num { font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--indigo); }
+    .unit-card .unit-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1rem; }
+    .unit-card .unit-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* Interactive action cards */
+    .action-cards { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin-top: 1.5rem; }
+    .action-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      text-decoration: none;
+      display: block;
+    }
+    .action-card:hover { transform: translateY(-3px); border-color: rgba(86,225,233,0.35); }
+    .action-card .ac-icon { font-size: 1.75rem; margin-bottom: 0.6rem; display: block; }
+    .action-card .ac-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .action-card .ac-desc { font-size: 0.82rem; color: var(--muted); }
+
+    .chapter-content { display: none; }
+    .chapter-content.active { display: block; animation: fadeUp 0.35s ease; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="nav-bar">
+    <a href="student-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="student-dashboard.html">Dashboard</a></li>
+      <li><a href="student-subjects.html" class="active">Subjects</a></li>
+      <li><a href="student-reports.html">Reports</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+
+  <div class="subject-layout">
+
+    <!-- CHAPTER SIDEBAR -->
+    <div class="chapter-sidebar">
+      <div class="sidebar-subject-header">
+        <span class="emoji">⚗️</span>
+        <h3>IGCSE Chemistry</h3>
+        <div class="prog-row"><span>Progress</span><span id="sidebarPct">38%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="sidebarFill" style="width:38%"></div></div>
+      </div>
+
+      <div class="sidebar-section-label">Unit 1 · Fundamentals</div>
+      <div class="chapter-item active" data-chapter="1" onclick="goChapter(1)">
+        <span class="chapter-icon">✓</span> States of Matter
+      </div>
+      <div class="chapter-item done" data-chapter="2" onclick="goChapter(2)">
+        <span class="chapter-icon">✓</span> Atomic Structure
+      </div>
+      <div class="chapter-item" data-chapter="3" onclick="goChapter(3)">
+        <span class="chapter-icon">▶</span> Chemical Bonding
+      </div>
+
+      <div class="sidebar-section-label">Unit 2 · Reactions</div>
+      <div class="chapter-item locked" data-chapter="4">
+        <span class="chapter-icon">🔒</span> Stoichiometry
+      </div>
+      <div class="chapter-item locked" data-chapter="5">
+        <span class="chapter-icon">🔒</span> Acids, Bases & Salts
+      </div>
+      <div class="chapter-item locked" data-chapter="6">
+        <span class="chapter-icon">🔒</span> Redox Reactions
+      </div>
+
+      <div class="sidebar-section-label">Unit 3 · Applied Chemistry</div>
+      <div class="chapter-item locked" data-chapter="7">
+        <span class="chapter-icon">🔒</span> Electrolysis
+      </div>
+      <div class="chapter-item locked" data-chapter="8">
+        <span class="chapter-icon">🔒</span> Organic Chemistry
+      </div>
+      <div class="chapter-item locked" data-chapter="9">
+        <span class="chapter-icon">📝</span> Final Exam Paper
+      </div>
+
+      <div style="margin-top:1.5rem;padding:0 0.5rem;">
+        <a href="student-study-room.html?subject=chemistry" class="btn-secondary" style="width:100%;justify-content:center;font-size:0.82rem;">
+          💬 Open Study Room
+        </a>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT PANEL -->
+    <div class="content-panel">
+
+      <!-- ─── CHAPTER 1: States of Matter ─── -->
+      <div class="chapter-content active" id="chapter-1">
+        <div class="content-header">
+          <div>
+            <div class="chapter-type">📖 Lesson · Unit 1 · Chapter 1</div>
+            <h2>States of Matter</h2>
+          </div>
+          <div class="badge badge-success">Completed ✓</div>
+        </div>
+
+        <div class="lesson-body">
+          <div class="unit-card">
+            <div class="unit-num">01</div>
+            <div><div class="unit-title">States of Matter</div><div class="unit-sub">Particle model · properties · changes of state</div></div>
+          </div>
+
+          <h3>The Three States of Matter</h3>
+          <p>All matter exists in one of three physical states: <strong>solid</strong>, <strong>liquid</strong>, or <strong>gas</strong>. The state of a substance depends on the temperature and pressure it is under, and can be explained using the <strong>kinetic particle theory</strong>.</p>
+
+          <div class="concept-box">
+            <strong>Solid</strong>
+            Particles are tightly packed in a regular lattice arrangement. They vibrate about fixed positions and cannot flow. Solids have a definite shape and volume.
+          </div>
+          <div class="concept-box">
+            <strong>Liquid</strong>
+            Particles are close together but can move past each other. Liquids have a definite volume but take the shape of their container. Forces of attraction are weaker than in a solid.
+          </div>
+          <div class="concept-box">
+            <strong>Gas</strong>
+            Particles are far apart and move rapidly in all directions. Gases have no fixed shape or volume. Intermolecular forces are negligible.
+          </div>
+
+          <h3>Changes of State</h3>
+          <p>When energy (heat) is added or removed, a substance can change state. These changes are <strong>physical changes</strong> — no new substance is formed and the change is reversible.</p>
+
+          <div class="highlight-box">
+            <strong>🔑 Key Changes:</strong> Melting (solid→liquid), Freezing (liquid→solid), Evaporation/Boiling (liquid→gas), Condensation (gas→liquid), Sublimation (solid→gas).
+          </div>
+
+          <h3>Diffusion</h3>
+          <p>Diffusion is the net movement of particles from an area of <strong>higher concentration</strong> to an area of <strong>lower concentration</strong>. Gases diffuse faster than liquids because their particles move more quickly and there are fewer intermolecular forces resisting movement.</p>
+
+          <p><strong>Factors affecting rate of diffusion:</strong></p>
+          <ul>
+            <li>Temperature — higher temperature = faster diffusion</li>
+            <li>Relative molecular mass — lighter molecules diffuse faster</li>
+            <li>Concentration gradient — steeper gradient = faster rate</li>
+          </ul>
+        </div>
+
+        <div class="action-cards">
+          <a href="student-study-room.html?subject=chemistry&topic=states_of_matter" class="action-card">
+            <span class="ac-icon">💬</span>
+            <div class="ac-title">Ask KrissyAI</div>
+            <div class="ac-desc">Get help understanding this chapter from your AI study assistant</div>
+          </a>
+          <a href="student-quiz.html?chapter=1&subject=chemistry" class="action-card">
+            <span class="ac-icon">📝</span>
+            <div class="ac-title">Chapter Quiz</div>
+            <div class="ac-desc">Test yourself — 10 multiple-choice questions on States of Matter</div>
+          </a>
+        </div>
+
+        <div class="chapter-nav">
+          <a href="student-subjects.html" class="btn-ghost">← Back to Subjects</a>
+          <button class="btn-primary" onclick="completeAndNext(1, 2)">Next Chapter →</button>
+        </div>
+      </div>
+
+      <!-- ─── CHAPTER 2: Atomic Structure ─── -->
+      <div class="chapter-content" id="chapter-2">
+        <div class="content-header">
+          <div>
+            <div class="chapter-type">📖 Lesson · Unit 1 · Chapter 2</div>
+            <h2>Atomic Structure</h2>
+          </div>
+          <div class="badge badge-success">Completed ✓</div>
+        </div>
+
+        <div class="lesson-body">
+          <div class="unit-card">
+            <div class="unit-num">02</div>
+            <div><div class="unit-title">Atomic Structure</div><div class="unit-sub">Protons · neutrons · electrons · isotopes</div></div>
+          </div>
+
+          <h3>The Atom</h3>
+          <p>All elements are made of <strong>atoms</strong>. An atom consists of a tiny, dense <strong>nucleus</strong> containing protons and neutrons, surrounded by electrons arranged in shells (energy levels).</p>
+
+          <table>
+            <tr>
+              <th>Particle</th><th>Relative Charge</th><th>Relative Mass</th><th>Location</th>
+            </tr>
+            <tr><td>Proton</td><td>+1</td><td>1</td><td>Nucleus</td></tr>
+            <tr><td>Neutron</td><td>0</td><td>1</td><td>Nucleus</td></tr>
+            <tr><td>Electron</td><td>−1</td><td>1/1840</td><td>Shells</td></tr>
+          </table>
+
+          <h3 style="margin-top:1.5rem;">Atomic Number and Mass Number</h3>
+          <div class="concept-box">
+            <strong>Atomic Number (Z)</strong>
+            The number of protons in the nucleus. This defines what element it is. In a neutral atom, the number of electrons = number of protons.
+          </div>
+          <div class="concept-box">
+            <strong>Mass Number (A)</strong>
+            The total number of protons + neutrons. Number of neutrons = A − Z.
+          </div>
+
+          <h3>Isotopes</h3>
+          <p>Isotopes are atoms of the same element with the <strong>same atomic number</strong> but a <strong>different mass number</strong> (different numbers of neutrons). For example, Carbon-12 and Carbon-14 are both isotopes of carbon.</p>
+
+          <div class="highlight-box">
+            <strong>⚠️ Exam Tip:</strong> Isotopes have the same chemical properties (same electron arrangement) but different physical properties (different mass).
+          </div>
+
+          <h3>Electron Shells</h3>
+          <p>Electrons occupy shells around the nucleus. The first shell holds a maximum of <strong>2</strong> electrons, the second holds <strong>8</strong>, and the third also holds <strong>8</strong> (for IGCSE purposes). An atom's electron configuration determines its chemical behaviour.</p>
+        </div>
+
+        <div class="action-cards">
+          <a href="student-study-room.html?subject=chemistry&topic=atomic_structure" class="action-card">
+            <span class="ac-icon">💬</span>
+            <div class="ac-title">Ask KrissyAI</div>
+            <div class="ac-desc">Confused about isotopes or electron configuration? Ask away!</div>
+          </a>
+          <a href="student-quiz.html?chapter=2&subject=chemistry" class="action-card">
+            <span class="ac-icon">📝</span>
+            <div class="ac-title">Chapter Quiz</div>
+            <div class="ac-desc">Test yourself on protons, neutrons, isotopes, and electron shells</div>
+          </a>
+        </div>
+
+        <div class="chapter-nav">
+          <button class="btn-ghost" onclick="goChapter(1)">← Previous</button>
+          <button class="btn-primary" onclick="completeAndNext(2, 3)">Next Chapter →</button>
+        </div>
+      </div>
+
+      <!-- ─── CHAPTER 3: Chemical Bonding ─── -->
+      <div class="chapter-content" id="chapter-3">
+        <div class="content-header">
+          <div>
+            <div class="chapter-type">📖 Lesson · Unit 1 · Chapter 3</div>
+            <h2>Chemical Bonding</h2>
+          </div>
+          <div class="badge badge-violet">In Progress</div>
+        </div>
+
+        <div class="lesson-body">
+          <div class="unit-card">
+            <div class="unit-num">03</div>
+            <div><div class="unit-title">Chemical Bonding</div><div class="unit-sub">Ionic · covalent · metallic bonding</div></div>
+          </div>
+
+          <h3>Why Do Atoms Bond?</h3>
+          <p>Atoms form bonds to achieve a <strong>stable electron configuration</strong> — typically a full outer shell of 8 electrons (the octet rule). There are three main types of chemical bonding.</p>
+
+          <h3>Ionic Bonding</h3>
+          <p>Ionic bonding occurs between a <strong>metal and a non-metal</strong>. The metal atom loses one or more electrons to become a positive ion (cation), while the non-metal gains electrons to become a negative ion (anion). The electrostatic attraction between oppositely charged ions forms the ionic bond.</p>
+
+          <div class="concept-box">
+            <strong>Example: Sodium Chloride (NaCl)</strong>
+            Na loses 1 electron → Na⁺. Cl gains 1 electron → Cl⁻. The strong electrostatic forces between Na⁺ and Cl⁻ in all directions create a giant ionic lattice with high melting points.
+          </div>
+
+          <h3>Covalent Bonding</h3>
+          <p>Covalent bonding occurs between <strong>non-metals</strong>. Atoms share pairs of electrons to fill their outer shells. A single bond = 1 shared pair; a double bond = 2 shared pairs.</p>
+
+          <div class="highlight-box">
+            <strong>🔑 Key examples:</strong> H₂O (water) — oxygen forms 2 single covalent bonds. CO₂ (carbon dioxide) — carbon forms 2 double bonds. N₂ — nitrogen forms 1 triple bond.
+          </div>
+
+          <h3>Metallic Bonding</h3>
+          <p>In metals, atoms release their outer electrons into a <strong>sea of delocalised electrons</strong> shared across all the metal ions. This explains why metals are good conductors of electricity and heat, and why they are malleable and ductile.</p>
+
+          <div class="concept-box">
+            <strong>Properties Linked to Bonding:</strong>
+            Ionic compounds: high m.p./b.p., conduct when molten or dissolved, brittle. Covalent: low m.p./b.p. (simple molecular), do not conduct. Metallic: conduct electricity and heat, can be hammered into shape.
+          </div>
+        </div>
+
+        <div class="action-cards">
+          <a href="student-study-room.html?subject=chemistry&topic=bonding" class="action-card">
+            <span class="ac-icon">💬</span>
+            <div class="ac-title">Ask KrissyAI</div>
+            <div class="ac-desc">Struggling with ionic vs covalent? KrissyAI will explain with examples!</div>
+          </a>
+          <a href="student-quiz.html?chapter=3&subject=chemistry" class="action-card">
+            <span class="ac-icon">📝</span>
+            <div class="ac-title">Chapter Quiz</div>
+            <div class="ac-desc">15 questions on bonding types, structures, and properties</div>
+          </a>
+        </div>
+
+        <div class="chapter-nav">
+          <button class="btn-ghost" onclick="goChapter(2)">← Previous</button>
+          <button class="btn-primary" onclick="completeAndNext(3, 4)">Next Chapter →</button>
+        </div>
+      </div>
+
+      <!-- ─── CHAPTERS 4-9: Locked Placeholders ─── -->
+      <div class="chapter-content" id="chapter-4">
+        <div class="content-header">
+          <div><div class="chapter-type">📖 Lesson · Unit 2 · Chapter 4</div><h2>Stoichiometry</h2></div>
+          <div class="badge badge-indigo">Locked</div>
+        </div>
+        <div class="glass-card" style="text-align:center;padding:3rem;">
+          <div style="font-size:3rem;margin-bottom:1rem;">🔒</div>
+          <h3 style="font-family:'Sora',sans-serif;margin-bottom:0.5rem;">Complete Chapter 3 to Unlock</h3>
+          <p style="color:var(--muted);margin-bottom:1.5rem;">Finish Chemical Bonding and pass the quiz to access Stoichiometry.</p>
+          <button onclick="goChapter(3)" class="btn-primary">← Go to Chapter 3</button>
+        </div>
+      </div>
+
+      <div class="chapter-content" id="chapter-5">
+        <div class="content-header"><div><div class="chapter-type">📖 Lesson · Unit 2 · Chapter 5</div><h2>Acids, Bases & Salts</h2></div><div class="badge badge-indigo">Locked</div></div>
+        <div class="glass-card" style="text-align:center;padding:3rem;"><div style="font-size:3rem;margin-bottom:1rem;">🔒</div><h3 style="font-family:'Sora',sans-serif;margin-bottom:0.5rem;">Complete earlier chapters first</h3><button onclick="goChapter(4)" class="btn-primary">← Go Back</button></div>
+      </div>
+      <div class="chapter-content" id="chapter-6"><div class="content-header"><div><div class="chapter-type">📖 Lesson · Unit 2 · Chapter 6</div><h2>Redox Reactions</h2></div><div class="badge badge-indigo">Locked</div></div><div class="glass-card" style="text-align:center;padding:3rem;"><div style="font-size:3rem;">🔒</div><h3 style="font-family:'Sora',sans-serif;margin:1rem 0 0.5rem;">Locked</h3><button onclick="goChapter(5)" class="btn-primary">← Go Back</button></div></div>
+      <div class="chapter-content" id="chapter-7"><div class="content-header"><div><div class="chapter-type">📖 Lesson · Unit 3 · Chapter 7</div><h2>Electrolysis</h2></div><div class="badge badge-indigo">Locked</div></div><div class="glass-card" style="text-align:center;padding:3rem;"><div style="font-size:3rem;">🔒</div><h3 style="font-family:'Sora',sans-serif;margin:1rem 0 0.5rem;">Locked</h3><button onclick="goChapter(6)" class="btn-primary">← Go Back</button></div></div>
+      <div class="chapter-content" id="chapter-8"><div class="content-header"><div><div class="chapter-type">📖 Lesson · Unit 3 · Chapter 8</div><h2>Organic Chemistry</h2></div><div class="badge badge-indigo">Locked</div></div><div class="glass-card" style="text-align:center;padding:3rem;"><div style="font-size:3rem;">🔒</div><h3 style="font-family:'Sora',sans-serif;margin:1rem 0 0.5rem;">Locked</h3><button onclick="goChapter(7)" class="btn-primary">← Go Back</button></div></div>
+      <div class="chapter-content" id="chapter-9">
+        <div class="content-header"><div><div class="chapter-type">📝 Final Assessment</div><h2>Chemistry Final Exam Paper</h2></div><div class="badge badge-indigo">Locked</div></div>
+        <div class="glass-card" style="text-align:center;padding:3rem;"><div style="font-size:3rem;margin-bottom:1rem;">📝</div><h3 style="font-family:'Sora',sans-serif;margin-bottom:0.5rem;">Complete all chapters to unlock</h3><p style="color:var(--muted);">Your final IGCSE Chemistry practice paper will be available once all 8 chapters are done.</p></div>
+      </div>
+
+    </div><!-- /content-panel -->
+  </div><!-- /subject-layout -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Enrolment guard
+  // In a real app this would check auth — for demo, chemistry is always enrolled
+  const enrolled = true;
+  if (!enrolled) {
+    alert('Access Denied: You are not enrolled in this subject yet.');
+    window.location.href = 'student-dashboard.html';
+  }
+
+  // Load progress
+  let chemProgress = JSON.parse(localStorage.getItem('chemProgress') || '{"completed":[],"current":1}');
+
+  function goChapter(n) {
+    document.querySelectorAll('.chapter-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('chapter-' + n).classList.add('active');
+    document.querySelectorAll('.chapter-item').forEach(item => {
+      item.classList.remove('active');
+      if (parseInt(item.dataset.chapter) === n) item.classList.add('active');
+    });
+    chemProgress.current = n;
+    saveProg();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function completeAndNext(current, next) {
+    if (!chemProgress.completed.includes(current)) {
+      chemProgress.completed.push(current);
+    }
+    // Unlock next in sidebar
+    const nextItem = document.querySelector('.chapter-item[data-chapter="' + next + '"]');
+    if (nextItem) {
+      nextItem.classList.remove('locked');
+      nextItem.querySelector('.chapter-icon').textContent = '▶';
+      nextItem.onclick = () => goChapter(next);
+    }
+    // Mark current as done
+    const curItem = document.querySelector('.chapter-item[data-chapter="' + current + '"]');
+    if (curItem) {
+      curItem.querySelector('.chapter-icon').textContent = '✓';
+      curItem.classList.add('done');
+    }
+    updateProgress();
+    saveProg();
+    goChapter(next);
+    showToast('Chapter ' + current + ' complete! ✅');
+  }
+
+  function updateProgress() {
+    const pct = Math.round((chemProgress.completed.length / 9) * 100);
+    document.getElementById('sidebarPct').textContent = pct + '%';
+    document.getElementById('sidebarFill').style.width = pct + '%';
+  }
+
+  function saveProg() {
+    localStorage.setItem('chemProgress', JSON.stringify(chemProgress));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Init
+  updateProgress();
+  goChapter(chemProgress.current || 1);
+  // Restore unlocked chapters
+  chemProgress.completed.forEach(n => {
+    const item = document.querySelector('.chapter-item[data-chapter="' + n + '"]');
+    if (item) { item.classList.remove('locked'); item.querySelector('.chapter-icon').textContent = '✓'; item.classList.add('done'); item.onclick = () => goChapter(n); }
+    const nextItem = document.querySelector('.chapter-item[data-chapter="' + (n+1) + '"]');
+    if (nextItem) { nextItem.classList.remove('locked'); if (!nextItem.querySelector('.chapter-icon').textContent.includes('✓')) nextItem.querySelector('.chapter-icon').textContent = '▶'; nextItem.onclick = () => goChapter(n+1); }
+  });
+</script>
+</body>
+</html>

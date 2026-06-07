@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Subject Builder</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding: 2.5rem 2.5rem 0; max-width: 1400px; margin: 0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .builder-container { padding:2rem 2.5rem; max-width:1400px; margin:0 auto; display:grid; grid-template-columns:420px 1fr; gap:2rem; }
+
+    .form-group { margin-bottom:1.25rem; }
+    .form-label { display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.5rem; }
+    .form-input, .form-select, .form-textarea {
+      width:100%; padding:0.75rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem;
+      outline:none; transition:border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--indigo); }
+    .form-input::placeholder, .form-textarea::placeholder { color:var(--muted); }
+    .form-select option { background:#0d1f4a; }
+    .form-textarea { resize:vertical; min-height:80px; }
+
+    .section-divider { border:none; border-top:1px solid var(--glass-border); margin:1.5rem 0; }
+
+    /* Tree visualizer */
+    .tree-wrap { overflow-y:auto; max-height:calc(100vh - 200px); }
+    .tree-subject { font-family:'Sora',sans-serif; font-size:1rem; font-weight:700; color:var(--white); padding:0.75rem 1rem; background:rgba(91,88,235,0.2); border:1px solid rgba(91,88,235,0.4); border-radius:12px; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; }
+    .tree-unit { margin-left:1.5rem; margin-bottom:0.5rem; }
+    .tree-unit-header { display:flex; align-items:center; gap:0.5rem; padding:0.6rem 0.9rem; background:rgba(10,35,83,0.5); border:1px solid var(--glass-border); border-radius:10px; font-weight:700; font-size:0.88rem; cursor:pointer; transition:background 0.2s; }
+    .tree-unit-header:hover { background:rgba(91,88,235,0.15); }
+    .tree-topics { margin-left:1.5rem; margin-top:0.4rem; display:none; }
+    .tree-topics.open { display:block; }
+    .tree-topic { padding:0.45rem 0.85rem; font-size:0.83rem; color:var(--muted); display:flex; align-items:center; gap:0.5rem; border-radius:8px; transition:background 0.15s; cursor:pointer; }
+    .tree-topic:hover { background:rgba(91,88,235,0.1); color:var(--white); }
+    .tree-topic::before { content:'•'; color:var(--indigo); }
+
+    .unit-add-row { display:flex; gap:0.5rem; margin-top:0.5rem; }
+    .unit-add-row input { flex:1; padding:0.5rem 0.8rem; background:rgba(10,35,83,0.4); border:1px solid var(--glass-border); border-radius:8px; color:var(--white); font-family:'Nunito',sans-serif; font-size:0.85rem; outline:none; }
+    .unit-add-row input:focus { border-color:var(--indigo); }
+    .unit-add-row input::placeholder { color:var(--muted); }
+
+    /* Subject library list */
+    .subject-library { margin-top:1.5rem; }
+    .library-item {
+      display:flex; align-items:center; gap:1rem;
+      padding:1rem; background:var(--card-bg); border:1px solid var(--glass-border);
+      border-radius:12px; margin-bottom:0.75rem;
+      animation:fadeUp 0.4s ease both;
+      transition:border-color 0.2s;
+    }
+    .library-item:hover { border-color:rgba(86,225,233,0.3); }
+    .lib-icon { font-size:1.8rem; }
+    .lib-info { flex:1; }
+    .lib-name { font-family:'Sora',sans-serif; font-weight:700; font-size:0.95rem; }
+    .lib-meta { font-size:0.78rem; color:var(--muted); margin-top:0.15rem; }
+    .lib-actions { display:flex; gap:0.5rem; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html" class="active">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assignmenr-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-manager.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">🏗️ Curriculum Architecture Engine</div>
+    <h1>Subject Builder</h1>
+    <p>Initialize a new subject, define its unit structure, and push it to the student portal.</p>
+  </div>
+
+  <div class="builder-container">
+
+    <!-- Left: Form -->
+    <div>
+      <div class="glass-card fade-up-1">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">📋 Subject Configuration</div>
+
+        <div class="form-group">
+          <label class="form-label">Subject Name</label>
+          <input type="text" class="form-input" id="subName" placeholder="e.g. BGCSE Computer Science">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Syllabus Code</label>
+          <input type="text" class="form-input" id="subCode" placeholder="e.g. 0478 / CS-BGCSE-2025">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Curriculum Track</label>
+          <select class="form-select" id="subCurriculum">
+            <option value="">Select curriculum…</option>
+            <option>Cambridge IGCSE</option>
+            <option>BGCSE (Botswana)</option>
+            <option>JCE (Botswana)</option>
+            <option>PSLE (Botswana)</option>
+            <option>A-Level (Cambridge)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject Icon (emoji)</label>
+          <input type="text" class="form-input" id="subEmoji" placeholder="e.g. 💻 or 🧬" maxlength="4">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="subDesc" placeholder="Brief description shown on the student subjects page…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimated Hours</label>
+          <input type="number" class="form-input" id="subHours" placeholder="e.g. 20" min="1">
+        </div>
+
+        <hr class="section-divider">
+
+        <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:1rem;">📂 Unit Structure</div>
+
+        <div id="unitList" style="margin-bottom:1rem;"></div>
+
+        <div class="unit-add-row">
+          <input type="text" id="unitInput" placeholder="Add a unit (e.g. Unit 1 – Data Representation)…">
+          <button class="btn-secondary" onclick="addUnit()" style="padding:0.5rem 0.9rem;font-size:0.82rem;">+ Add</button>
+        </div>
+
+        <hr class="section-divider">
+
+        <button class="btn-primary" onclick="createSubject()" style="width:100%;justify-content:center;">🚀 Create Subject &amp; Push to Portal</button>
+      </div>
+    </div>
+
+    <!-- Right: Tree visualizer + library -->
+    <div class="fade-up-2 tree-wrap">
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">🌳 Subject Structure Preview</div>
+        <div id="treePreview">
+          <div style="color:var(--muted);font-size:0.88rem;">Fill in the form to see the subject tree here.</div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">📚 Subject Library <span id="libCount" style="font-size:0.8rem;color:var(--muted);font-weight:600;">(loading…)</span></div>
+        <div id="subjectLibrary"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──
+  let units = []; // { name, topics:[] }
+
+  // ── Add unit ──
+  function addUnit() {
+    const input = document.getElementById('unitInput');
+    const name = input.value.trim();
+    if (!name) return;
+    units.push({ name, topics: [] });
+    input.value = '';
+    renderUnits();
+    renderTree();
+  }
+
+  function removeUnit(idx) {
+    units.splice(idx, 1);
+    renderUnits();
+    renderTree();
+  }
+
+  function addTopic(unitIdx, topicName) {
+    if (!topicName.trim()) return;
+    units[unitIdx].topics.push(topicName.trim());
+    renderUnits();
+    renderTree();
+  }
+
+  function renderUnits() {
+    const el = document.getElementById('unitList');
+    if (units.length === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = units.map((u, i) => `
+      <div style="background:rgba(10,35,83,0.4);border:1px solid var(--glass-border);border-radius:10px;padding:0.75rem 1rem;margin-bottom:0.5rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+          <span style="font-weight:700;font-size:0.88rem;flex:1;">📂 ${u.name}</span>
+          <button onclick="removeUnit(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;" title="Remove">✕</button>
+        </div>
+        ${u.topics.map(t => `<div style="font-size:0.8rem;color:var(--muted);padding:0.15rem 0 0.15rem 1rem;">• ${t}</div>`).join('')}
+        <div style="display:flex;gap:0.4rem;margin-top:0.5rem;">
+          <input id="topicInput_${i}" type="text" placeholder="Add topic…" style="flex:1;padding:0.35rem 0.6rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:7px;color:var(--white);font-family:'Nunito',sans-serif;font-size:0.8rem;outline:none;">
+          <button onclick="addTopic(${i}, document.getElementById('topicInput_${i}').value)" style="padding:0.35rem 0.7rem;background:rgba(91,88,235,0.3);border:1px solid var(--indigo);border-radius:7px;color:var(--white);font-size:0.8rem;cursor:pointer;">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Live tree preview ──
+  function renderTree() {
+    const name = document.getElementById('subName').value || 'New Subject';
+    const emoji = document.getElementById('subEmoji').value || '📚';
+    const curriculum = document.getElementById('subCurriculum').value || 'Curriculum';
+    const el = document.getElementById('treePreview');
+    if (units.length === 0 && !document.getElementById('subName').value) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;">Fill in the form to see the subject tree here.</div>';
+      return;
+    }
+    el.innerHTML = `
+      <div class="tree-subject">${emoji} ${name} <span style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-left:0.5rem;">${curriculum}</span></div>
+      ${units.map((u, i) => `
+        <div class="tree-unit">
+          <div class="tree-unit-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            📂 ${u.name} <span style="color:var(--muted);font-size:0.75rem;margin-left:auto;">${u.topics.length} topics ▾</span>
+          </div>
+          <div class="tree-topics">
+            ${u.topics.length ? u.topics.map(t => `<div class="tree-topic">${t}</div>`).join('') : '<div class="tree-topic" style="opacity:0.4;">No topics yet</div>'}
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  // Live preview as user types
+  ['subName','subEmoji','subCurriculum'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderTree);
+  });
+
+  // ── Create subject ──
+  function createSubject() {
+    const name = document.getElementById('subName').value.trim();
+    const code = document.getElementById('subCode').value.trim();
+    const curriculum = document.getElementById('subCurriculum').value;
+    const emoji = document.getElementById('subEmoji').value.trim() || '📚';
+    const desc = document.getElementById('subDesc').value.trim();
+    const hours = document.getElementById('subHours').value;
+
+    if (!name || !curriculum) { showToast('⚠️ Subject name and curriculum are required.', 'error'); return; }
+
+    const existing = JSON.parse(localStorage.getItem('bwlh_subjects') || '[]');
+    const newSub = { id: Date.now(), name, code, curriculum, emoji, desc, hours, units, createdAt: new Date().toISOString() };
+    existing.push(newSub);
+    localStorage.setItem('bwlh_subjects', JSON.stringify(existing));
+
+    // Log activity
+    logActivity({ type:'upload', icon:'🏗️', text:`New subject <strong>${name}</strong> created`, sub:`${curriculum} · ${units.length} units`, time:'Just now' });
+
+    showToast(`✅ "${name}" has been pushed to the student portal!`);
+    loadLibrary();
+
+    // Reset
+    ['subName','subCode','subEmoji','subDesc','subHours'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('subCurriculum').value = '';
+    units = [];
+    renderUnits();
+    renderTree();
+  }
+
+  // ── Library ──
+  function loadLibrary() {
+    const stored = JSON.parse(localStorage.getItem('bwlh_subjects') || '[]');
+    const el = document.getElementById('subjectLibrary');
+    document.getElementById('libCount').textContent = `(${4 + stored.length} subjects)`;
+
+    const builtIn = [
+      { emoji:'⚗️', name:'Chemistry', curriculum:'Cambridge IGCSE', units:9 },
+      { emoji:'⚡', name:'Physics', curriculum:'Cambridge IGCSE', units:8 },
+      { emoji:'📐', name:'Mathematics', curriculum:'Cambridge IGCSE', units:11 },
+      { emoji:'📖', name:'English Language', curriculum:'Cambridge IGCSE', units:7 },
+    ];
+
+    const all = [
+      ...builtIn.map(s => ({ ...s, builtin:true })),
+      ...stored.map(s => ({ ...s, builtin:false, units: s.units?.length || 0 }))
+    ];
+
+    el.innerHTML = all.map(s => `
+      <div class="library-item" style="animation-delay:0.05s">
+        <div class="lib-icon">${s.emoji}</div>
+        <div class="lib-info">
+          <div class="lib-name">${s.name}</div>
+          <div class="lib-meta">${s.curriculum} · ${s.units} units${s.builtin ? ' · Built-in' : ' · Custom'}</div>
+        </div>
+        <div class="lib-actions">
+          ${s.builtin ? `<span class="badge badge-indigo">Active</span>` : `<button class="btn-ghost" onclick="deleteSubject(${s.id})" style="font-size:0.78rem;padding:0.35rem 0.75rem;">Delete</button>`}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteSubject(id) {
+    const stored = JSON.parse(localStorage.getItem('bwlh_subjects') || '[]');
+    localStorage.setItem('bwlh_subjects', JSON.stringify(stored.filter(s => s.id !== id)));
+    showToast('Subject removed from library.');
+    loadLibrary();
+  }
+
+  // ── Activity logger ──
+  function logActivity(entry) {
+    const log = JSON.parse(localStorage.getItem('bwlh_activityLog') || '[]');
+    log.unshift(entry);
+    localStorage.setItem('bwlh_activityLog', JSON.stringify(log.slice(0, 20)));
+  }
+
+  // ── Toast ──
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Init ──
+  loadLibrary();
+  renderTree();
+</script>
+</body>
+</html>

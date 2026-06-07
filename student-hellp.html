@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Help Centre</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .help-wrap { max-width: 1000px; margin: 0 auto; padding: 2.5rem; }
+
+    .page-hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .page-hero h1 { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto; }
+
+    /* Search bar */
+    .help-search {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 0.85rem 1.25rem;
+      max-width: 540px;
+      margin: 1.5rem auto 0;
+      transition: border-color 0.2s;
+    }
+    .help-search:focus-within { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(91,88,235,0.15); }
+    .help-search span { font-size: 1.1rem; color: var(--muted); }
+    .help-search input { flex:1; background:none; border:none; outline:none; color:var(--white); font-family:'Nunito',sans-serif; font-size:0.95rem; }
+    .help-search input::placeholder { color:var(--muted); }
+
+    /* Quick cards */
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+    .quick-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .quick-card:hover { transform: translateY(-4px); border-color: rgba(86,225,233,0.3); box-shadow: 0 12px 40px rgba(10,35,83,0.5); }
+    .quick-card-icon { font-size: 1.8rem; }
+    .quick-card-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--white); }
+    .quick-card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+    /* Section labels */
+    .help-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    /* Main layout */
+    .help-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+
+    /* FAQ */
+    .faq-wrap { display: flex; flex-direction: column; gap: 0; }
+
+    /* Category pills */
+    .cat-pills { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .cat-pill {
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .cat-pill:hover { color: var(--white); }
+    .cat-pill.active { background: rgba(91,88,235,0.2); color: var(--cyan); border-color: rgba(86,225,233,0.3); }
+
+    /* Video guides */
+    .guide-card {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.9rem;
+      background: rgba(10,35,83,0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .guide-card:hover { border-color: rgba(91,88,235,0.4); background: rgba(91,88,235,0.1); }
+    .guide-thumb {
+      width: 56px;
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .guide-info { flex: 1; min-width: 0; }
+    .guide-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.2rem; }
+    .guide-meta { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+    /* Contact card */
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .contact-option {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(136,153,187,0.1);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .contact-option:last-child { border-bottom: none; }
+    .contact-option:hover .contact-opt-title { color: var(--cyan); }
+    .contact-opt-icon { font-size: 1.4rem; width: 36px; text-align: center; }
+    .contact-opt-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.15rem; }
+    .contact-opt-desc { font-size: 0.75rem; color: var(--muted); }
+    .contact-arrow { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+
+    /* Status indicator */
+    .status-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .status-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-dot.green { background: #34d399; box-shadow: 0 0 6px rgba(52,211,153,0.6); }
+    .status-dot.yellow { background: #fbbf24; }
+    .status-label { font-size: 0.85rem; font-weight: 600; flex: 1; }
+    .status-value { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .help-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="nav-bar">
+    <a href="student-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="student-dashboard.html">Dashboard</a></li>
+      <li><a href="student-subjects.html">Subjects</a></li>
+      
+      <li><a href="student-hellp.html" class="active">Help</a></li>
+      <li><a href="student-feedback.html">Feedback</a></li>
+      <li><a href="student-profile.html">Profile</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+
+  <div class="help-wrap">
+
+    <!-- HERO -->
+    <div class="page-hero fade-up">
+      <div class="badge badge-cyan" style="margin-bottom:0.75rem;">Help Centre</div>
+      <h1>👋 How can we help?</h1>
+      <p>Browse answers, watch quick guides, or get in touch with your tutor.</p>
+      <div class="help-search">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search for help topics…" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- QUICK CARDS -->
+    <div class="quick-grid fade-up-1">
+      <a href="#faq" class="quick-card" data-cat="getting-started">
+        <div class="quick-card-icon">🚀</div>
+        <div class="quick-card-title">Getting Started</div>
+        <div class="quick-card-desc">Learn the platform basics in under 5 minutes</div>
+      </a>
+      <a href="#faq" class="quick-card" data-cat="subjects">
+        <div class="quick-card-icon">📚</div>
+        <div class="quick-card-title">Subjects & Units</div>
+        <div class="quick-card-desc">How to navigate and complete your subjects</div>
+      </a>
+      <a href="#faq" class="quick-card" data-cat="quizzes">
+        <div class="quick-card-icon">🧪</div>
+        <div class="quick-card-title">Quizzes & Tests</div>
+        <div class="quick-card-desc">Rules, retakes, scoring, and results</div>
+      </a>
+      <a href="#faq" class="quick-card" data-cat="account">
+        <div class="quick-card-icon">🔐</div>
+        <div class="quick-card-title">Account & Login</div>
+        <div class="quick-card-desc">Password resets, tokens, and settings</div>
+      </a>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="help-grid" id="faq">
+
+      <!-- LEFT: FAQ -->
+      <div>
+        <div class="help-section-label fade-up-2">Frequently Asked Questions</div>
+        <div class="cat-pills fade-up-2">
+          <button class="cat-pill active" data-cat="all">All</button>
+          <button class="cat-pill" data-cat="getting-started">Getting Started</button>
+          <button class="cat-pill" data-cat="subjects">Subjects</button>
+          <button class="cat-pill" data-cat="quizzes">Quizzes</button>
+          <button class="cat-pill" data-cat="account">Account</button>
+        </div>
+
+        <div class="faq-wrap fade-up-2" id="faqList">
+
+          <!-- Getting Started -->
+          <div class="accordion-item" data-cat="getting-started">
+            <div class="accordion-header">
+              <span>How do I get started on BWLearningHub?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Once you've registered and logged in, head to <strong>My Subjects</strong> to see what you're enrolled in. Click <em>Continue</em> on any subject card to open the study room and begin your first unit. Your progress is saved automatically.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="getting-started">
+            <div class="accordion-header">
+              <span>What devices can I use?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              BWLearningHub works on any modern browser — Chrome, Firefox, Edge, and Safari. It is optimised for desktop and tablet use. A mobile-friendly version is coming soon.
+            </div>
+          </div>
+
+          <!-- Subjects -->
+          <div class="accordion-item" data-cat="subjects">
+            <div class="accordion-header">
+              <span>How do I get enrolled in a subject?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Your tutor controls enrolment. Share your <strong>Student Token</strong> (found on your Profile page) with your tutor and ask them to grant access. Once they do, the subject will unlock on your Subjects page immediately.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="subjects">
+            <div class="accordion-header">
+              <span>Can I access units out of order?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Units are designed to build on each other. You must complete a unit before the next one unlocks. However, you can always revisit completed units at any time.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="subjects">
+            <div class="accordion-header">
+              <span>What happens if I lose internet mid-lesson?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Your progress within a unit is saved at key checkpoints. If you lose connection, simply reload the page — you will resume from the last checkpoint, not from the very beginning.
+            </div>
+          </div>
+
+          <!-- Quizzes -->
+          <div class="accordion-item" data-cat="quizzes">
+            <div class="accordion-header">
+              <span>How are quizzes scored?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Each question is worth equal marks. Your percentage score is shown at the end. A score of <strong>75% or above</strong> is considered a pass. You will see detailed feedback on every question after submission.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="quizzes">
+            <div class="accordion-header">
+              <span>Can I retake a quiz?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Yes! You can retake any quiz. Questions may appear in a different order. Only your highest score is recorded in your reports — so retaking is always worth it.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="quizzes">
+            <div class="accordion-header">
+              <span>Is there a time limit on quizzes?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Most unit quizzes have a <strong>20-minute</strong> time limit. Timed exam-style assessments (if your tutor enables them) have a 45-minute limit with a visible countdown timer.
+            </div>
+          </div>
+
+          <!-- Account -->
+          <div class="accordion-item" data-cat="account">
+            <div class="accordion-header">
+              <span>I forgot my password. What do I do?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              On the login page, click <strong>Forgot Password</strong> and enter your email. A reset link will be sent within a few minutes. If you don't see it, check your spam folder. If the issue persists, contact your tutor.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="account">
+            <div class="accordion-header">
+              <span>What is my Student Token for?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Your Student Token (e.g. <strong>OMNI-8832-S</strong>) is a unique code that identifies your account. You share it with your tutor so they can link your account to their dashboard, enrol you in subjects, and monitor your progress.
+            </div>
+          </div>
+
+          <div class="accordion-item" data-cat="account">
+            <div class="accordion-header">
+              <span>How do I update my name or email?</span>
+              <span class="accordion-arrow">▾</span>
+            </div>
+            <div class="accordion-body">
+              Go to your <strong>Profile</strong> page and click <em>Edit Profile</em>. You can update your name, school, location, and bio. Email changes require verification — a confirmation link will be sent to your new address.
+            </div>
+          </div>
+
+        </div><!-- /faqList -->
+
+        <!-- Video Guides -->
+        <div class="help-section-label fade-up-3" style="margin-top:2rem;">📹 Quick Video Guides</div>
+        <div class="fade-up-3">
+          <a href="#" class="guide-card">
+            <div class="guide-thumb">▶️</div>
+            <div class="guide-info">
+              <div class="guide-title">Tour: Your Dashboard</div>
+              <div class="guide-meta">2:14 · Getting Started</div>
+            </div>
+          </a>
+          <a href="#" class="guide-card">
+            <div class="guide-thumb">▶️</div>
+            <div class="guide-info">
+              <div class="guide-title">How to Use the Study Room AI</div>
+              <div class="guide-meta">3:40 · Study Tips</div>
+            </div>
+          </a>
+          <a href="#" class="guide-card">
+            <div class="guide-thumb">▶️</div>
+            <div class="guide-info">
+              <div class="guide-title">Taking & Reviewing Quizzes</div>
+              <div class="guide-meta">2:55 · Assessments</div>
+            </div>
+          </a>
+        </div>
+
+      </div><!-- /left -->
+
+      <!-- RIGHT: Sidebar -->
+      <div>
+
+        <!-- Contact -->
+        <div class="help-section-label fade-up-2">Contact Support</div>
+        <div class="contact-card fade-up-2">
+          <div class="contact-option" onclick="window.location.href='student-feedback.html'">
+            <div class="contact-opt-icon">💬</div>
+            <div>
+              <div class="contact-opt-title">Send Feedback</div>
+              <div class="contact-opt-desc">Report a bug or share a suggestion</div>
+            </div>
+            <div class="contact-arrow">›</div>
+          </div>
+          <div class="contact-option">
+            <div class="contact-opt-icon">📧</div>
+            <div>
+              <div class="contact-opt-title">Email Support</div>
+              <div class="contact-opt-desc">support@bwlearninghub.co.bw</div>
+            </div>
+            <div class="contact-arrow">›</div>
+          </div>
+          <div class="contact-option">
+            <div class="contact-opt-icon">👩‍🏫</div>
+            <div>
+              <div class="contact-opt-title">Contact Your Tutor</div>
+              <div class="contact-opt-desc">Via the Study Room chat</div>
+            </div>
+            <div class="contact-arrow">›</div>
+          </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="help-section-label fade-up-3">Platform Status</div>
+        <div class="status-card fade-up-3">
+          <div class="status-row">
+            <div class="status-dot green"></div>
+            <div class="status-label">Learning Portal</div>
+            <div class="status-value">Operational</div>
+          </div>
+          <div class="status-row">
+            <div class="status-dot green"></div>
+            <div class="status-label">Study Room AI</div>
+            <div class="status-value">Operational</div>
+          </div>
+          <div class="status-row">
+            <div class="status-dot green"></div>
+            <div class="status-label">Quiz Engine</div>
+            <div class="status-value">Operational</div>
+          </div>
+          <div class="status-row">
+            <div class="status-dot yellow"></div>
+            <div class="status-label">Email Notifications</div>
+            <div class="status-value">Degraded</div>
+          </div>
+        </div>
+
+        <!-- Tip of the day -->
+        <div class="glass-card fade-up-4" style="margin-top:1.5rem;">
+          <div style="font-size:1.5rem;margin-bottom:0.5rem;">💡</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:0.88rem;margin-bottom:0.4rem;">Study Tip</div>
+          <p style="font-size:0.82rem;color:rgba(240,244,255,0.75);line-height:1.6;">Use the Study Room AI to quiz yourself before taking the official unit quiz. Students who do this score an average of 18% higher on their first attempt.</p>
+        </div>
+
+      </div><!-- /right -->
+    </div><!-- /help-grid -->
+  </div>
+</div>
+
+<script src="omnilearn.js"></script>
+<script>
+  // Accordion
+  document.querySelectorAll('.accordion-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const item = header.closest('.accordion-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.accordion-item.open').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Category filter
+  document.querySelectorAll('.cat-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const cat = pill.dataset.cat;
+      document.querySelectorAll('#faqList .accordion-item').forEach(item => {
+        item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+
+  // Quick cards filter on click
+  document.querySelectorAll('.quick-card[data-cat]').forEach(card => {
+    card.addEventListener('click', e => {
+      e.preventDefault();
+      const cat = card.dataset.cat;
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.cat === cat);
+      });
+      document.querySelectorAll('#faqList .accordion-item').forEach(item => {
+        item.style.display = item.dataset.cat === cat ? '' : 'none';
+      });
+      document.getElementById('faq').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Search
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#faqList .accordion-item').forEach(item => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = q === '' || text.includes(q) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

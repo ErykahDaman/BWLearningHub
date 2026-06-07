@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Enrolment Manager</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:1400px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .enroll-container { padding:2rem 2.5rem; max-width:1400px; margin:0 auto; display:grid; grid-template-columns:360px 1fr; gap:2rem; }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-label { display:block; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.45rem; }
+    .form-select, .form-input {
+      width:100%; padding:0.75rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s;
+    }
+    .form-select:focus, .form-input:focus { border-color:var(--indigo); }
+    .form-input::placeholder { color:var(--muted); }
+    .form-select option { background:#0d1f4a; }
+
+    /* Roster table */
+    .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:0.4rem; }
+    .status-dot.enrolled { background:#34d399; box-shadow:0 0 6px rgba(52,211,153,0.6); }
+    .status-dot.locked   { background:#f87171; }
+    .status-dot.pending  { background:#fbbf24; }
+
+    .enroll-btn {
+      padding:0.4rem 0.9rem; border-radius:8px; font-size:0.8rem; font-weight:700;
+      cursor:pointer; border:none; transition:all 0.2s;
+      font-family:'Sora',sans-serif;
+    }
+    .enroll-btn.can-enroll { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; }
+    .enroll-btn.can-enroll:hover { opacity:0.85; transform:translateY(-1px); }
+    .enroll-btn.enrolled-state { background:rgba(52,211,153,0.12); color:#34d399; border:1px solid rgba(52,211,153,0.3); cursor:default; }
+    .enroll-btn.revoke { background:rgba(248,113,113,0.12); color:#f87171; border:1px solid rgba(248,113,113,0.3); }
+    .enroll-btn.revoke:hover { background:rgba(248,113,113,0.2); }
+
+    .search-input {
+      width:100%; padding:0.65rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.88rem; outline:none;
+      margin-bottom:1.25rem;
+    }
+    .search-input:focus { border-color:var(--indigo); }
+    .search-input::placeholder { color:var(--muted); }
+
+    /* Subject tags */
+    .subject-tag {
+      display:inline-block; padding:0.2rem 0.55rem; border-radius:6px;
+      font-size:0.72rem; font-weight:700; margin:0.1rem;
+    }
+    .subject-tag.active { background:rgba(86,225,233,0.15); color:var(--cyan); border:1px solid rgba(86,225,233,0.3); }
+    .subject-tag.locked { background:rgba(136,153,187,0.1); color:var(--muted); border:1px solid rgba(136,153,187,0.2); }
+
+    /* Activity log in panel */
+    .log-item { font-size:0.8rem; color:var(--muted); padding:0.4rem 0; border-bottom:1px solid rgba(136,153,187,0.08); }
+    .log-item:last-child { border-bottom:none; }
+    .log-item strong { color:var(--white); }
+
+    /* Cohort select bar */
+    .cohort-bar { display:flex; gap:0.75rem; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .cohort-label { font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assignmenr-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html" class="active">Enrolment</a></li>
+      <li><a href="tutor-student-manager.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-cyan" style="margin-bottom:0.75rem;">🔑 Access Control System</div>
+    <h1>Enrolment Manager</h1>
+    <p>Grant or revoke student access to subject portals. Changes take effect immediately on the student dashboard.</p>
+  </div>
+
+  <div class="enroll-container">
+
+    <!-- Left: Enrol form -->
+    <div>
+      <div class="glass-card fade-up-1" style="margin-bottom:1.5rem;">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">➕ Quick Enrol</div>
+
+        <div class="form-group">
+          <label class="form-label">Student</label>
+          <select class="form-select" id="quickStudent">
+            <option value="">Select student…</option>
+            <option value="sarah">Sarah Smith</option>
+            <option value="thabo">Thabo Molefe</option>
+            <option value="keabetswe">Keabetswe Modise</option>
+            <option value="neo">Neo Dithebe</option>
+            <option value="lesedi">Lesedi Kgosi</option>
+            <option value="kagiso">Kagiso Sithole</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-select" id="quickSubject">
+            <option value="">Select subject…</option>
+            <option value="math">IGCSE Mathematics – 2026 Cohort</option>
+            <option value="chemistry">IGCSE Chemistry – 2026 Cohort</option>
+            <option value="physics">IGCSE Physics – 2026 Cohort</option>
+            <option value="english">IGCSE English Language – 2026 Cohort</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Access Level</label>
+          <select class="form-select" id="quickAccess">
+            <option value="full">Full Access – All units</option>
+            <option value="read">Read Only – Notes only</option>
+            <option value="limited">Limited – Units 1–3 only</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" onclick="quickEnrol()" style="width:100%;justify-content:center;">🔑 Grant Access Token</button>
+      </div>
+
+      <div class="glass-card fade-up-2">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">🗒️ Enrolment Log</div>
+        <div id="enrollLog">
+          <div class="log-item">No enrolment actions yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Roster -->
+    <div class="fade-up-2">
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;">👥 Student Access Roster</div>
+          <span id="rosterCount" class="badge badge-indigo">Loading…</span>
+        </div>
+
+        <div class="cohort-bar">
+          <span class="cohort-label">Cohort:</span>
+          <select style="padding:0.4rem 0.8rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:8px;color:var(--white);font-size:0.83rem;outline:none;">
+            <option>IGCSE 2026 – Form 4</option>
+            <option>BGCSE 2026 – Form 5</option>
+            <option>JCE 2026 – Form 3</option>
+          </select>
+          <input type="text" class="search-input" id="rosterSearch" placeholder="🔍 Search student…" oninput="renderRoster()" style="margin-bottom:0;flex:1;min-width:160px;">
+        </div>
+
+        <table id="rosterTable">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Chemistry</th>
+              <th>Physics</th>
+              <th>Mathematics</th>
+              <th>English</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Student roster state ──
+  const ROSTER_KEY = 'bwlh_enrollmentRoster';
+
+  const defaultRoster = [
+    { id:'sarah',      name:'Sarah Smith',       avatar:'SS', chemistry:true,  physics:true,  math:false, english:false },
+    { id:'thabo',      name:'Thabo Molefe',       avatar:'TM', chemistry:false, physics:true,  math:false, english:false },
+    { id:'keabetswe',  name:'Keabetswe Modise',   avatar:'KM', chemistry:true,  physics:false, math:true,  english:true  },
+    { id:'neo',        name:'Neo Dithebe',         avatar:'ND', chemistry:true,  physics:false, math:false, english:false },
+    { id:'lesedi',     name:'Lesedi Kgosi',        avatar:'LK', chemistry:false, physics:true,  math:true,  english:false },
+    { id:'kagiso',     name:'Kagiso Sithole',      avatar:'KS', chemistry:true,  physics:true,  math:false, english:true  },
+  ];
+
+  function getRoster() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(ROSTER_KEY));
+      if (stored && stored.length) return stored;
+    } catch(e){}
+    return JSON.parse(JSON.stringify(defaultRoster));
+  }
+
+  function saveRoster(roster) {
+    localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+  }
+
+  function renderRoster() {
+    const roster = getRoster();
+    const search = document.getElementById('rosterSearch').value.toLowerCase();
+    const filtered = roster.filter(s => s.name.toLowerCase().includes(search));
+    document.getElementById('rosterCount').textContent = `${filtered.length} students`;
+
+    const SUBJECTS = ['chemistry','physics','math','english'];
+    const SUB_LABELS = { chemistry:'Chemistry', physics:'Physics', math:'Mathematics', english:'English' };
+
+    document.getElementById('rosterBody').innerHTML = filtered.map(s => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;">${s.avatar}</div>
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;">${s.name}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">ID: STU-${s.id.toUpperCase().slice(0,6)}</div>
+            </div>
+          </div>
+        </td>
+        ${SUBJECTS.map(sub => `
+          <td>
+            ${s[sub]
+              ? `<span><span class="status-dot enrolled"></span><span style="font-size:0.8rem;color:#34d399;font-weight:700;">Enrolled</span></span>`
+              : `<span><span class="status-dot locked"></span><span style="font-size:0.8rem;color:var(--muted);">Locked</span></span>`
+            }
+          </td>
+        `).join('')}
+        <td>
+          <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+            ${SUBJECTS.filter(sub => !s[sub]).map(sub => `
+              <button class="enroll-btn can-enroll" onclick="enrollStudent('${s.id}','${sub}')" title="Enrol in ${SUB_LABELS[sub]}">${SUB_LABELS[sub].split(' ')[0]}</button>
+            `).join('')}
+            ${SUBJECTS.filter(sub => s[sub]).map(sub => `
+              <button class="enroll-btn revoke" onclick="revokeStudent('${s.id}','${sub}')" title="Revoke ${SUB_LABELS[sub]}">✕ ${SUB_LABELS[sub].split(' ')[0]}</button>
+            `).join('')}
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function enrollStudent(studentId, subject) {
+    const roster = getRoster();
+    const student = roster.find(s => s.id === studentId);
+    if (!student || student[subject]) return;
+
+    student[subject] = true;
+    saveRoster(roster);
+
+    // Sync to student portal (Sarah's Math is the key demo flag)
+    if (studentId === 'sarah' && subject === 'math') {
+      localStorage.setItem('sarahMathEnrolled', 'true');
+    }
+
+    addEnrolLog(`✅ <strong>${student.name}</strong> enrolled in <strong>${subject.charAt(0).toUpperCase()+subject.slice(1)}</strong>`);
+    logActivity({ type:'enroll', icon:'✅', text:`<strong>${student.name}</strong> enrolled in <strong>${subject}</strong>`, sub:'Access token granted · Student portal updated', time:'Just now' });
+    showToast(`🟢 Access token granted. Subject unlocked on ${student.name}'s dashboard!`);
+    renderRoster();
+  }
+
+  function revokeStudent(studentId, subject) {
+    if (!confirm('Revoke this student\'s access to this subject?')) return;
+    const roster = getRoster();
+    const student = roster.find(s => s.id === studentId);
+    if (!student) return;
+
+    student[subject] = false;
+    saveRoster(roster);
+
+    if (studentId === 'sarah' && subject === 'math') {
+      localStorage.removeItem('sarahMathEnrolled');
+    }
+
+    addEnrolLog(`🔴 <strong>${student.name}</strong> access revoked from <strong>${subject}</strong>`);
+    showToast(`🔴 Access revoked for ${student.name} – ${subject}.`, 'error');
+    renderRoster();
+  }
+
+  function quickEnrol() {
+    const studentId = document.getElementById('quickStudent').value;
+    const subjectVal = document.getElementById('quickSubject').value;
+    if (!studentId || !subjectVal) { showToast('⚠️ Select both a student and subject.', 'error'); return; }
+
+    const subMap = { math:'math', chemistry:'chemistry', physics:'physics', english:'english' };
+    const sub = subMap[subjectVal];
+    enrollStudent(studentId, sub);
+
+    document.getElementById('quickStudent').value = '';
+    document.getElementById('quickSubject').value = '';
+  }
+
+  function addEnrolLog(html) {
+    const log = document.getElementById('enrollLog');
+    const existing = log.querySelector('.log-item:first-child');
+    if (existing && existing.textContent === 'No enrolment actions yet.') log.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'log-item';
+    div.innerHTML = `${html} <span style="margin-left:0.4rem;color:var(--muted);font-size:0.72rem;">${new Date().toLocaleTimeString()}</span>`;
+    log.prepend(div);
+  }
+
+  function logActivity(entry) {
+    const log = JSON.parse(localStorage.getItem('bwlh_activityLog') || '[]');
+    log.unshift(entry);
+    localStorage.setItem('bwlh_activityLog', JSON.stringify(log.slice(0, 20)));
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : '#34d399';
+    t.style.color = type === 'error' ? '#f87171' : '#34d399';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  renderRoster();
+</script>
+</body>
+</html>

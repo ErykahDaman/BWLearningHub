@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Content Manager</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:1400px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .content-container { padding:2rem 2.5rem; max-width:1400px; margin:0 auto; display:grid; grid-template-columns:400px 1fr; gap:2rem; }
+
+    .form-group { margin-bottom:1.25rem; }
+    .form-label { display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.5rem; }
+    .form-select, .form-input {
+      width:100%; padding:0.75rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem;
+      outline:none; transition:border-color 0.2s;
+    }
+    .form-select:focus, .form-input:focus { border-color:var(--indigo); }
+    .form-select option { background:#0d1f4a; }
+    .form-input::placeholder { color:var(--muted); }
+
+    /* Drop zone */
+    .drop-zone {
+      border:2px dashed var(--glass-border);
+      border-radius:16px; padding:2.5rem 1.5rem;
+      text-align:center; cursor:pointer;
+      transition:border-color 0.2s, background 0.2s;
+      position:relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color:var(--cyan); background:rgba(86,225,233,0.05); }
+    .drop-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    .drop-icon { font-size:3rem; margin-bottom:0.75rem; }
+    .drop-title { font-family:'Sora',sans-serif; font-weight:700; font-size:1rem; margin-bottom:0.4rem; }
+    .drop-sub { font-size:0.83rem; color:var(--muted); }
+    .drop-formats { margin-top:0.75rem; display:flex; gap:0.4rem; justify-content:center; flex-wrap:wrap; }
+    .format-tag { padding:0.2rem 0.6rem; border-radius:99px; font-size:0.72rem; font-weight:700; text-transform:uppercase; background:rgba(91,88,235,0.15); border:1px solid rgba(91,88,235,0.3); color:#a5a3ff; }
+
+    /* Upload progress */
+    .upload-progress { display:none; margin-top:1.5rem; }
+    .upload-progress.active { display:block; }
+    .progress-label { display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-bottom:0.5rem; }
+    .progress-pct { color:var(--cyan); }
+
+    /* Resource table */
+    .resource-item {
+      display:flex; align-items:center; gap:1rem;
+      padding:0.85rem 1rem; background:rgba(10,35,83,0.3);
+      border:1px solid var(--glass-border); border-radius:12px;
+      margin-bottom:0.6rem; transition:border-color 0.2s;
+      animation:fadeUp 0.35s ease both;
+    }
+    .resource-item:hover { border-color:rgba(86,225,233,0.3); }
+    .res-icon { font-size:1.6rem; }
+    .res-info { flex:1; }
+    .res-name { font-weight:700; font-size:0.88rem; }
+    .res-meta { font-size:0.77rem; color:var(--muted); margin-top:0.1rem; }
+    .res-actions { display:flex; gap:0.4rem; }
+
+    .filter-row { display:flex; gap:0.5rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .filter-chip {
+      padding:0.35rem 0.9rem; border-radius:99px;
+      font-size:0.78rem; font-weight:700; cursor:pointer;
+      border:1px solid var(--glass-border); background:transparent; color:var(--muted); transition:all 0.2s;
+    }
+    .filter-chip:hover { color:var(--white); border-color:var(--indigo); }
+    .filter-chip.active { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; border-color:transparent; }
+
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; margin-bottom:1.5rem; }
+    .mini-stat { background:var(--card-bg); border:1px solid var(--glass-border); border-radius:12px; padding:1rem; text-align:center; }
+    .mini-stat .ms-val { font-family:'Sora',sans-serif; font-size:1.6rem; font-weight:800; }
+    .mini-stat .ms-label { font-size:0.75rem; color:var(--muted); font-weight:600; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html" class="active">Content</a></li>
+      <li><a href="tutor-assignmenr-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-manager.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-cyan" style="margin-bottom:0.75rem;">📤 Resource Upload Hub</div>
+    <h1>Content Manager</h1>
+    <p>Tag and upload revision assets to specific syllabus nodes. Resources become available instantly in the student portal.</p>
+  </div>
+
+  <div class="content-container">
+
+    <!-- Left: Upload panel -->
+    <div>
+      <div class="glass-card fade-up-1">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1.25rem;">📎 Upload Resource</div>
+
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-select" id="uploadSubject" onchange="updateTopics()">
+            <option value="">Select subject…</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="physics">Physics</option>
+            <option value="mathematics">Mathematics</option>
+            <option value="english">English Language</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Topic / Syllabus Node</label>
+          <select class="form-select" id="uploadTopic">
+            <option value="">Select subject first…</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Resource Type</label>
+          <select class="form-select" id="uploadType">
+            <option value="notes">📄 Revision Notes</option>
+            <option value="pastpaper">📝 Past Paper</option>
+            <option value="marking">✅ Marking Scheme</option>
+            <option value="diagram">🖼️ Diagram / Visual</option>
+            <option value="video">🎬 Video Link</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Resource Title</label>
+          <input type="text" class="form-input" id="uploadTitle" placeholder="e.g. Algebra – Quadratic Equations Notes">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">File Upload</label>
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept=".pdf,.docx,.pptx,.png,.jpg,.mp4" onchange="fileSelected(this)">
+            <div class="drop-icon">📁</div>
+            <div class="drop-title">Drag & Drop Revision Files Here</div>
+            <div class="drop-sub">or click to browse your computer</div>
+            <div class="drop-formats">
+              <span class="format-tag">PDF</span>
+              <span class="format-tag">DOCX</span>
+              <span class="format-tag">PPTX</span>
+              <span class="format-tag">PNG/JPG</span>
+              <span class="format-tag">MP4</span>
+            </div>
+          </div>
+          <div id="fileInfo" style="font-size:0.82rem;color:var(--cyan);margin-top:0.5rem;font-weight:600;"></div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="upload-progress" id="uploadProgress">
+          <div class="progress-label"><span>Uploading…</span><span class="progress-pct" id="uploadPct">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="uploadBar" style="width:0%;background:linear-gradient(90deg,var(--indigo),var(--cyan));"></div></div>
+        </div>
+
+        <div style="margin-top:1.25rem;display:flex;gap:0.75rem;">
+          <button class="btn-primary" onclick="startUpload()" style="flex:1;justify-content:center;">📤 Upload Resource</button>
+          <button class="btn-ghost" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Resource library -->
+    <div class="fade-up-2">
+      <div class="stats-row">
+        <div class="mini-stat"><div class="ms-val" id="totalRes">0</div><div class="ms-label">Total Resources</div></div>
+        <div class="mini-stat"><div class="ms-val" id="totalSubs">4</div><div class="ms-label">Subjects Covered</div></div>
+        <div class="mini-stat"><div class="ms-val" id="totalSize">—</div><div class="ms-label">Storage Used</div></div>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">📚 Resource Library</div>
+        <div class="filter-row" id="filterRow">
+          <button class="filter-chip active" onclick="filterResources('all', this)">All</button>
+          <button class="filter-chip" onclick="filterResources('notes', this)">📄 Notes</button>
+          <button class="filter-chip" onclick="filterResources('pastpaper', this)">📝 Past Papers</button>
+          <button class="filter-chip" onclick="filterResources('marking', this)">✅ Marking Schemes</button>
+          <button class="filter-chip" onclick="filterResources('diagram', this)">🖼️ Diagrams</button>
+        </div>
+        <div id="resourceList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const TOPICS = {
+    chemistry:   ['Atomic Structure','Bonding','Chemical Reactions','Acids & Bases','Electrochemistry','Organic Chemistry','Rates of Reaction','Energy Changes','Quantitative Chemistry'],
+    physics:     ['Measurement','Forces','Energy','Waves','Electricity','Magnetism','Radioactivity','Space Physics'],
+    mathematics: ['Number','Algebra','Geometry','Trigonometry','Statistics','Probability','Calculus Intro','Coordinate Geometry','Functions','Vectors','Matrices'],
+    english:     ['Reading Comprehension','Directed Writing','Summary Skills','Composition','Oral Work','Grammar','Vocabulary']
+  };
+
+  function updateTopics() {
+    const subj = document.getElementById('uploadSubject').value;
+    const topicSel = document.getElementById('uploadTopic');
+    const topics = TOPICS[subj] || [];
+    topicSel.innerHTML = topics.length
+      ? topics.map(t => `<option>${t}</option>`).join('')
+      : '<option>Select subject first…</option>';
+  }
+
+  function fileSelected(input) {
+    const file = input.files[0];
+    if (file) document.getElementById('fileInfo').textContent = `✅ ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+  }
+
+  // Drag & drop styling
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+      document.getElementById('fileInfo').textContent = `✅ ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    }
+  });
+
+  function startUpload() {
+    const subject = document.getElementById('uploadSubject').value;
+    const topic = document.getElementById('uploadTopic').value;
+    const type = document.getElementById('uploadType').value;
+    const title = document.getElementById('uploadTitle').value.trim();
+
+    if (!subject || !title) { showToast('⚠️ Please select a subject and enter a title.', 'error'); return; }
+
+    const prog = document.getElementById('uploadProgress');
+    const bar = document.getElementById('uploadBar');
+    const pct = document.getElementById('uploadPct');
+    prog.classList.add('active');
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 18 + 5;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        saveResource(subject, topic, type, title);
+        setTimeout(() => prog.classList.remove('active'), 800);
+      }
+      bar.style.width = progress + '%';
+      pct.textContent = Math.round(progress) + '%';
+    }, 120);
+  }
+
+  function saveResource(subject, topic, type, title) {
+    const resources = JSON.parse(localStorage.getItem('bwlh_resources') || '[]');
+    const icons = { notes:'📄', pastpaper:'📝', marking:'✅', diagram:'🖼️', video:'🎬' };
+    const typeLabels = { notes:'Revision Notes', pastpaper:'Past Paper', marking:'Marking Scheme', diagram:'Diagram', video:'Video' };
+    const res = {
+      id: Date.now(), subject, topic, type, title,
+      icon: icons[type], typeLabel: typeLabels[type],
+      uploadedAt: new Date().toLocaleString()
+    };
+    resources.push(res);
+    localStorage.setItem('bwlh_resources', JSON.stringify(resources));
+
+    // Flag for student portal
+    localStorage.setItem(`notesUploaded_${topic.replace(/\s+/g,'')}`, 'true');
+
+    // Log activity
+    logActivity({ type:'upload', icon:'📄', text:`Resource uploaded: <strong>${title}</strong>`, sub:`${subject} · ${topic} · ${typeLabels[type]}`, time:'Just now' });
+
+    showToast(`✅ "${title}" is now live in the student portal!`);
+    loadResources('all');
+    updateStats();
+    resetForm();
+  }
+
+  function resetForm() {
+    ['uploadSubject','uploadTopic','uploadType'].forEach(id => document.getElementById(id).value = document.getElementById(id).options[0].value);
+    document.getElementById('uploadTitle').value = '';
+    document.getElementById('fileInfo').textContent = '';
+    document.getElementById('uploadBar').style.width = '0%';
+    document.getElementById('uploadPct').textContent = '0%';
+  }
+
+  let currentFilter = 'all';
+  function filterResources(type, btn) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    loadResources(type);
+  }
+
+  function loadResources(type) {
+    const resources = JSON.parse(localStorage.getItem('bwlh_resources') || '[]');
+    const filtered = type === 'all' ? resources : resources.filter(r => r.type === type);
+    const el = document.getElementById('resourceList');
+
+    if (filtered.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;text-align:center;padding:2rem;">No resources uploaded yet. Use the form on the left to add your first resource.</div>';
+      return;
+    }
+
+    el.innerHTML = filtered.reverse().map((r, i) => `
+      <div class="resource-item" style="animation-delay:${i*0.05}s">
+        <div class="res-icon">${r.icon}</div>
+        <div class="res-info">
+          <div class="res-name">${r.title}</div>
+          <div class="res-meta">${r.subject.charAt(0).toUpperCase()+r.subject.slice(1)} · ${r.topic} · ${r.typeLabel} · ${r.uploadedAt}</div>
+        </div>
+        <div class="res-actions">
+          <span class="badge badge-indigo">${r.typeLabel}</span>
+          <button class="btn-ghost" onclick="deleteResource(${r.id})" style="font-size:0.78rem;padding:0.3rem 0.65rem;">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteResource(id) {
+    const resources = JSON.parse(localStorage.getItem('bwlh_resources') || '[]');
+    localStorage.setItem('bwlh_resources', JSON.stringify(resources.filter(r => r.id !== id)));
+    showToast('Resource deleted.');
+    loadResources(currentFilter);
+    updateStats();
+  }
+
+  function updateStats() {
+    const resources = JSON.parse(localStorage.getItem('bwlh_resources') || '[]');
+    document.getElementById('totalRes').textContent = resources.length;
+    const subs = new Set(resources.map(r => r.subject));
+    document.getElementById('totalSubs').textContent = Math.max(4, subs.size);
+    document.getElementById('totalSize').textContent = resources.length > 0 ? `${(resources.length * 1.2).toFixed(1)} MB` : '—';
+  }
+
+  function logActivity(entry) {
+    const log = JSON.parse(localStorage.getItem('bwlh_activityLog') || '[]');
+    log.unshift(entry);
+    localStorage.setItem('bwlh_activityLog', JSON.stringify(log.slice(0, 20)));
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  loadResources('all');
+  updateStats();
+</script>
+</body>
+</html>

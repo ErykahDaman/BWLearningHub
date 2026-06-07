@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Help Centre</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:1100px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+
+    .help-container { padding:2rem 2.5rem; max-width:1100px; margin:0 auto; }
+
+    /* Search bar */
+    .help-search-wrap {
+      position:relative; max-width:580px; margin:0 auto 2.5rem;
+    }
+    .help-search {
+      width:100%; padding:1rem 1.2rem 1rem 3.2rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:14px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:1rem; outline:none;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .help-search:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(86,225,233,0.12); }
+    .help-search::placeholder { color:var(--muted); }
+    .search-icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); font-size:1.1rem; pointer-events:none; }
+
+    /* Category grid */
+    .cat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-bottom:2.5rem; }
+    .cat-card {
+      background:var(--card-bg); border:1px solid var(--glass-border);
+      border-radius:14px; padding:1.4rem;
+      cursor:pointer; transition:all 0.2s; text-align:center;
+    }
+    .cat-card:hover { transform:translateY(-3px); border-color:rgba(86,225,233,0.4); box-shadow:0 12px 40px rgba(10,35,83,0.5); }
+    .cat-card.active { border-color:var(--cyan); background:rgba(86,225,233,0.07); }
+    .cat-icon { font-size:2rem; margin-bottom:0.6rem; }
+    .cat-title { font-family:'Sora',sans-serif; font-size:0.92rem; font-weight:700; color:var(--white); }
+    .cat-count { font-size:0.75rem; color:var(--muted); margin-top:0.2rem; font-weight:600; }
+
+    /* FAQ section */
+    .faq-section { margin-bottom:2.5rem; }
+    .faq-section-title { font-family:'Sora',sans-serif; font-size:1rem; font-weight:800; color:var(--cyan); margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+
+    .faq-item { background:var(--card-bg); border:1px solid var(--glass-border); border-radius:12px; margin-bottom:0.6rem; overflow:hidden; }
+    .faq-question {
+      width:100%; background:none; border:none; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.92rem; font-weight:700;
+      padding:1rem 1.2rem; text-align:left; cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center; gap:1rem;
+      transition:color 0.2s;
+    }
+    .faq-question:hover { color:var(--cyan); }
+    .faq-chevron { font-size:0.8rem; transition:transform 0.3s; flex-shrink:0; }
+    .faq-item.open .faq-chevron { transform:rotate(180deg); }
+    .faq-answer { max-height:0; overflow:hidden; transition:max-height 0.35s ease, padding 0.2s; padding:0 1.2rem; }
+    .faq-item.open .faq-answer { max-height:300px; padding:0 1.2rem 1rem; }
+    .faq-answer p { font-size:0.88rem; color:var(--muted); line-height:1.7; }
+    .faq-answer a { color:var(--cyan); text-decoration:none; font-weight:700; }
+    .faq-answer a:hover { text-decoration:underline; }
+
+    /* Two-col layout */
+    .help-cols { display:grid; grid-template-columns:1fr 340px; gap:1.5rem; }
+
+    /* Contact card */
+    .contact-option {
+      display:flex; align-items:center; gap:1rem;
+      padding:1rem; border-radius:12px;
+      background:rgba(10,35,83,0.3); border:1px solid var(--glass-border);
+      margin-bottom:0.75rem; transition:all 0.2s; cursor:pointer;
+    }
+    .contact-option:hover { border-color:rgba(86,225,233,0.4); transform:translateX(3px); }
+    .contact-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+    .contact-icon.ci-cyan { background:rgba(86,225,233,0.15); border:1px solid rgba(86,225,233,0.3); }
+    .contact-icon.ci-violet { background:rgba(187,99,255,0.15); border:1px solid rgba(187,99,255,0.3); }
+    .contact-icon.ci-green { background:rgba(52,211,153,0.15); border:1px solid rgba(52,211,153,0.3); }
+    .contact-title { font-size:0.9rem; font-weight:700; color:var(--white); }
+    .contact-sub { font-size:0.78rem; color:var(--muted); margin-top:0.1rem; }
+
+    /* Video tutorials */
+    .video-card {
+      display:flex; align-items:center; gap:1rem;
+      padding:1rem; border-radius:12px;
+      background:rgba(10,35,83,0.3); border:1px solid var(--glass-border);
+      margin-bottom:0.65rem; transition:all 0.2s; cursor:pointer;
+      text-decoration:none;
+    }
+    .video-card:hover { border-color:rgba(187,99,255,0.4); transform:translateX(3px); }
+    .video-thumb { width:48px; height:36px; border-radius:8px; background:linear-gradient(135deg,rgba(91,88,235,0.5),rgba(187,99,255,0.4)); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+    .video-title { font-size:0.88rem; font-weight:700; color:var(--white); }
+    .video-dur { font-size:0.74rem; color:var(--muted); margin-top:0.1rem; font-weight:600; }
+
+    /* Status banner */
+    .status-banner {
+      display:flex; align-items:center; gap:0.75rem;
+      padding:0.9rem 1.2rem; border-radius:12px;
+      background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.25);
+      margin-bottom:1.5rem;
+    }
+    .status-dot { width:10px; height:10px; border-radius:50%; background:#34d399; flex-shrink:0; box-shadow:0 0 8px rgba(52,211,153,0.6); animation:pulse 2s infinite; }
+    .status-text { font-size:0.85rem; color:var(--white); font-weight:600; }
+    .status-text span { color:#34d399; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+
+    .section-heading { font-family:'Sora',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:1rem; color:var(--white); }
+
+    /* No results */
+    #noResults { display:none; text-align:center; padding:2rem; color:var(--muted); font-size:0.92rem; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assignmenr-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-manager.html">Students</a></li>
+      <li><a href="tutor-help.html" class="active">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">❓ Help Centre</div>
+    <h1>How can we help?</h1>
+    <p>Browse articles, watch tutorials, or contact our support team directly.</p>
+  </div>
+
+  <div class="help-container">
+
+    <!-- Search -->
+    <div class="help-search-wrap fade-up-1">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="help-search" id="helpSearch" placeholder="Search for help topics… e.g. 'add a student', 'quiz settings'" oninput="filterFAQs()">
+    </div>
+
+    <!-- Category pills -->
+    <div class="cat-grid fade-up-2">
+      <div class="cat-card active" onclick="filterByCategory('all',this)">
+        <div class="cat-icon">📋</div>
+        <div class="cat-title">All Topics</div>
+        <div class="cat-count">24 articles</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('subjects',this)">
+        <div class="cat-icon">📚</div>
+        <div class="cat-title">Subjects & Content</div>
+        <div class="cat-count">6 articles</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('students',this)">
+        <div class="cat-icon">👥</div>
+        <div class="cat-title">Student Management</div>
+        <div class="cat-count">7 articles</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('assessments',this)">
+        <div class="cat-icon">📝</div>
+        <div class="cat-title">Assessments & Quizzes</div>
+        <div class="cat-count">5 articles</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('account',this)">
+        <div class="cat-icon">⚙️</div>
+        <div class="cat-title">Account & Settings</div>
+        <div class="cat-count">6 articles</div>
+      </div>
+    </div>
+
+    <div class="help-cols">
+      <!-- Left: FAQs -->
+      <div>
+        <div id="noResults">😕 No results found. Try a different search term.</div>
+
+        <!-- Section: Subjects -->
+        <div class="faq-section" data-cat="subjects">
+          <div class="faq-section-title">📚 Subjects &amp; Content</div>
+
+          <div class="faq-item" data-q="how do I create a new subject">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I create a new subject? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Navigate to <strong>Subjects</strong> in the top navbar, then click <strong>"+ New Subject"</strong>. Fill in the subject name, grade level, curriculum (BGCSE, IGCSE, etc.), and description. Hit <strong>Save Subject</strong> to publish it. You can then add topics and subtopics from the subject detail view.</p></div>
+          </div>
+          <div class="faq-item" data-q="how do I upload content materials lessons">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I upload content or lesson materials? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Go to <strong>Content</strong> in the navbar. Use the <strong>"+ Upload Content"</strong> button to add PDFs, videos, or links. Assign content to a subject and topic — it will immediately be visible to enrolled students.</p></div>
+          </div>
+          <div class="faq-item" data-q="can I reorder topics subtopics subject">
+            <button class="faq-question" onclick="toggleFaq(this)">Can I reorder topics or subtopics? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Yes! In the Subject Builder, drag and drop topics using the ⠿ handle on the left of each row. Changes are saved automatically. Students will see the updated order the next time they load the subject.</p></div>
+          </div>
+        </div>
+
+        <!-- Section: Students -->
+        <div class="faq-section" data-cat="students">
+          <div class="faq-section-title">👥 Student Management</div>
+
+          <div class="faq-item" data-q="how do I add a student enrol enrollment">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I add or enrol a new student? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Go to <strong>Enrolment</strong> in the navbar. Click <strong>"+ Enrol Student"</strong>, enter their name and email, and select the subject(s) they should be enrolled in. They'll receive an invitation email with login instructions automatically.</p></div>
+          </div>
+          <div class="faq-item" data-q="student at risk flag performance low">
+            <button class="faq-question" onclick="toggleFaq(this)">What does the "At Risk" flag mean? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Students whose quiz average drops below <strong>50%</strong> are automatically flagged as At Risk. You'll receive a notification and they'll appear highlighted in the Students view. You can reach out directly via the message icon on their profile.</p></div>
+          </div>
+          <div class="faq-item" data-q="remove unenrol student subject">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I remove or unenrol a student? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Open the <strong>Students</strong> page and click on the student's name. Scroll to <strong>Enrolments</strong> and click the 🗑️ icon next to the subject you want to remove. This will revoke their access but preserve their historical results.</p></div>
+          </div>
+          <div class="faq-item" data-q="parent communication message parent">
+            <button class="faq-question" onclick="toggleFaq(this)">How do parent communications work? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Parents linked to enrolled students can send messages via their own portal. You'll see these in your dashboard notifications. You can reply directly from the notification popup. Enable or disable this in <a href="tutor-profile.html">Notification Preferences</a>.</p></div>
+          </div>
+        </div>
+
+        <!-- Section: Assessments -->
+        <div class="faq-section" data-cat="assessments">
+          <div class="faq-section-title">📝 Assessments &amp; Quizzes</div>
+
+          <div class="faq-item" data-q="create quiz assessment questions">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I create a quiz or assessment? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Go to <strong>Assessments</strong> and click <strong>"+ New Assessment"</strong>. Choose a subject, set a title and time limit, then add questions using the builder. Supported formats: multiple choice, short answer, true/false, and essay. Save as Draft or Publish when ready.</p></div>
+          </div>
+          <div class="faq-item" data-q="quiz time limit settings auto grade">
+            <button class="faq-question" onclick="toggleFaq(this)">Can I set a time limit and auto-grade? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Yes — enable the <strong>Timer</strong> toggle when building your quiz. MCQ and True/False questions are auto-graded instantly. Short-answer and essay responses are flagged for your manual review under <strong>Pending Reviews</strong>.</p></div>
+          </div>
+          <div class="faq-item" data-q="view student quiz results scores">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I view student quiz results? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>From the <strong>Students</strong> page, click a student's name and navigate to the <strong>Quiz Results</strong> tab. You can also view class-wide results from the Assessment detail page under <strong>Submissions</strong>.</p></div>
+          </div>
+        </div>
+
+        <!-- Section: Account -->
+        <div class="faq-section" data-cat="account">
+          <div class="faq-section-title">⚙️ Account &amp; Settings</div>
+
+          <div class="faq-item" data-q="change password update security">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I change my password? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Go to your <a href="tutor-profile.html">Profile</a> page and scroll to <strong>Security &amp; Password</strong>. Enter your current password, then type and confirm the new one. Click <strong>Update Password</strong>. Passwords must be at least 10 characters for a strong rating.</p></div>
+          </div>
+          <div class="faq-item" data-q="update profile name email bio">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I update my profile information? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Visit your <a href="tutor-profile.html">Profile</a> page. Edit any field — display name, email, bio, phone, or location — and click <strong>Save Profile</strong>. Your display name updates live across the platform.</p></div>
+          </div>
+          <div class="faq-item" data-q="notifications turn off on preferences alerts">
+            <button class="faq-question" onclick="toggleFaq(this)">How do I control my notification settings? <span class="faq-chevron">▼</span></button>
+            <div class="faq-answer"><p>Scroll to <strong>Notification Preferences</strong> on your <a href="tutor-profile.html">Profile</a> page. Toggle individual notification types on or off — student submissions, help tickets, parent messages, at-risk alerts, and weekly reports.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+
+        <!-- System status -->
+        <div class="glass-card fade-up-1" style="margin-bottom:1.5rem;">
+          <div class="section-heading">🟢 System Status</div>
+          <div class="status-banner">
+            <div class="status-dot"></div>
+            <div class="status-text">All systems <span>operational</span></div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.7;">
+            <div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid rgba(136,153,187,0.1);">
+              <span>Platform API</span><span style="color:#34d399;font-weight:700;">● Online</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid rgba(136,153,187,0.1);">
+              <span>Content Delivery</span><span style="color:#34d399;font-weight:700;">● Online</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid rgba(136,153,187,0.1);">
+              <span>Assessment Engine</span><span style="color:#34d399;font-weight:700;">● Online</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:0.3rem 0;">
+              <span>Email Notifications</span><span style="color:#34d399;font-weight:700;">● Online</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact options -->
+        <div class="glass-card fade-up-2" style="margin-bottom:1.5rem;">
+          <div class="section-heading">📞 Contact Support</div>
+          <div class="contact-option" onclick="openTicket()">
+            <div class="contact-icon ci-violet">🎫</div>
+            <div>
+              <div class="contact-title">Submit a Ticket</div>
+              <div class="contact-sub">Response within 24 hours</div>
+            </div>
+          </div>
+          <div class="contact-option" onclick="showToast('📧 Email copied: support@bwlearninghub.co.bw')">
+            <div class="contact-icon ci-cyan">📧</div>
+            <div>
+              <div class="contact-title">Email Support</div>
+              <div class="contact-sub">support@bwlearninghub.co.bw</div>
+            </div>
+          </div>
+          <div class="contact-option" onclick="showToast('📱 WhatsApp: +267 72 XXX XXX')">
+            <div class="contact-icon ci-green">💬</div>
+            <div>
+              <div class="contact-title">WhatsApp</div>
+              <div class="contact-sub">Mon–Fri, 08:00–17:00 SAST</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video tutorials -->
+        <div class="glass-card fade-up-3">
+          <div class="section-heading">🎬 Video Tutorials</div>
+          <div class="video-card" onclick="showToast('▶️ Opening tutorial…')">
+            <div class="video-thumb">▶️</div>
+            <div>
+              <div class="video-title">Getting Started with BWLearningHub</div>
+              <div class="video-dur">5:42 · Beginner</div>
+            </div>
+          </div>
+          <div class="video-card" onclick="showToast('▶️ Opening tutorial…')">
+            <div class="video-thumb">▶️</div>
+            <div>
+              <div class="video-title">Building Your First Subject</div>
+              <div class="video-dur">4:15 · Beginner</div>
+            </div>
+          </div>
+          <div class="video-card" onclick="showToast('▶️ Opening tutorial…')">
+            <div class="video-thumb">▶️</div>
+            <div>
+              <div class="video-title">Creating &amp; Publishing Quizzes</div>
+              <div class="video-dur">6:30 · Intermediate</div>
+            </div>
+          </div>
+          <div class="video-card" onclick="showToast('▶️ Opening tutorial…')">
+            <div class="video-thumb">▶️</div>
+            <div>
+              <div class="video-title">Managing Student Enrolments</div>
+              <div class="video-dur">3:58 · Beginner</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div id="ticketModal" style="display:none;position:fixed;inset:0;background:rgba(5,14,40,0.85);backdrop-filter:blur(8px);z-index:9999;display:none;align-items:center;justify-content:center;">
+      <div class="glass-card fade-up" style="width:100%;max-width:520px;margin:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+          <div style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;">🎫 Submit a Support Ticket</div>
+          <button onclick="closeTicket()" style="background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1;">✕</button>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:0.45rem;">Category</label>
+          <select style="width:100%;padding:0.7rem 1rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:10px;color:var(--white);font-family:'Nunito',sans-serif;font-size:0.9rem;outline:none;">
+            <option style="background:#0d1f4a">Technical Issue</option>
+            <option style="background:#0d1f4a">Account Access</option>
+            <option style="background:#0d1f4a">Content Upload</option>
+            <option style="background:#0d1f4a">Assessment Bug</option>
+            <option style="background:#0d1f4a">Billing / Subscription</option>
+            <option style="background:#0d1f4a">Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:0.45rem;">Subject</label>
+          <input id="ticketSubject" type="text" placeholder="Brief description of your issue…" style="width:100%;padding:0.7rem 1rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:10px;color:var(--white);font-family:'Nunito',sans-serif;font-size:0.9rem;outline:none;" />
+        </div>
+        <div class="form-group" style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:0.45rem;">Description</label>
+          <textarea id="ticketDesc" rows="4" placeholder="Describe the problem in detail. Include steps to reproduce if applicable…" style="width:100%;padding:0.7rem 1rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:10px;color:var(--white);font-family:'Nunito',sans-serif;font-size:0.9rem;outline:none;resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <button class="btn-primary" onclick="submitTicket()">📤 Submit Ticket</button>
+          <button class="btn-secondary" onclick="closeTicket()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  function filterFAQs() {
+    const q = document.getElementById('helpSearch').value.toLowerCase();
+    let anyVisible = false;
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const text = (item.dataset.q || '') + item.textContent.toLowerCase();
+      const match = !q || text.includes(q);
+      item.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.faq-section').forEach(sec => {
+      const vis = [...sec.querySelectorAll('.faq-item')].some(i => i.style.display !== 'none');
+      sec.style.display = vis ? '' : 'none';
+    });
+    document.getElementById('noResults').style.display = (!anyVisible && q) ? 'block' : 'none';
+  }
+
+  function filterByCategory(cat, card) {
+    document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    document.getElementById('helpSearch').value = '';
+    document.querySelectorAll('.faq-section').forEach(sec => {
+      sec.style.display = (cat === 'all' || sec.dataset.cat === cat) ? '' : 'none';
+    });
+    document.querySelectorAll('.faq-item').forEach(i => i.style.display = '');
+    document.getElementById('noResults').style.display = 'none';
+  }
+
+  function openTicket() {
+    const m = document.getElementById('ticketModal');
+    m.style.display = 'flex';
+  }
+  function closeTicket() {
+    document.getElementById('ticketModal').style.display = 'none';
+  }
+  function submitTicket() {
+    const s = document.getElementById('ticketSubject').value.trim();
+    if (!s) { showToast('⚠️ Please enter a ticket subject.', 'error'); return; }
+    closeTicket();
+    showToast('✅ Ticket submitted! We\'ll respond within 24 hours.');
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('ticketModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTicket();
+  });
+</script>
+</body>
+</html>

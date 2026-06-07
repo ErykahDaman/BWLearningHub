@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Parent Profile</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+    .profile-hero {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 32px 24px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .profile-hero::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, rgba(240,196,64,0.4), transparent); }
+    .hero-glow { position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(108,92,231,0.2) 0%, transparent 70%); pointer-events:none; }
+    .profile-avatar-xl { width:88px; height:88px; border-radius:50%; background:linear-gradient(135deg, var(--aurora-teal), var(--aurora-blue)); display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:600; color:white; margin:0 auto 16px; border:3px solid rgba(0,206,201,0.35); box-shadow:0 0 30px rgba(0,206,201,0.2); position:relative; }
+    .online-dot { width:14px; height:14px; background:var(--success); border-radius:50%; border:2px solid var(--deep-space); position:absolute; bottom:4px; right:4px; }
+    .hero-name { font-family:'Cinzel', serif; font-size:18px; color:var(--white); margin-bottom:4px; }
+    .hero-role { font-size:12px; color:var(--text-muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:16px; }
+    .hero-badges { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+    .hero-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+    .hero-stat { background:rgba(10,13,46,0.6); border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:12px; text-align:center; }
+    .hero-stat-val { font-size:20px; font-weight:600; color:var(--gold); }
+    .hero-stat-lbl { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-top:2px; }
+    .section-title { font-family:'Cinzel', serif; font-size:13px; font-weight:600; color:var(--gold); letter-spacing:0.5px; display:flex; align-items:center; gap:8px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--card-border); }
+    .linked-student-card { background:rgba(10,13,46,0.7); border:1px solid var(--card-border); border-radius:var(--radius-md); padding:18px; display:flex; align-items:center; gap:16px; transition:border-color 0.2s; }
+    .linked-student-card:hover { border-color:rgba(0,206,201,0.3); }
+    .student-avatar-md { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg, #5B58EB, #BB63FF); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:white; flex-shrink:0; border:2px solid rgba(91,88,235,0.4); }
+    .student-info { flex:1; min-width:0; }
+    .student-name { font-size:15px; font-weight:600; color:var(--white); margin-bottom:3px; }
+    .student-token { font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--aurora-teal); background:rgba(0,206,201,0.08); border:1px solid rgba(0,206,201,0.2); padding:2px 8px; border-radius:4px; display:inline-block; }
+    .student-meta { font-size:11px; color:var(--text-muted); margin-top:4px; }
+    .empty-link-state { text-align:center; padding:40px 20px; border:2px dashed var(--card-border); border-radius:var(--radius-md); color:var(--text-muted); display:none; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(108,92,231,0.1); }
+    .toggle-row:last-child { border-bottom:none; }
+    .toggle-label { font-size:13.5px; color:var(--silver); }
+    .toggle-desc { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .toggle-switch { width:42px; height:22px; background:rgba(108,92,231,0.15); border:1px solid var(--card-border); border-radius:11px; cursor:pointer; position:relative; transition:background 0.2s; flex-shrink:0; }
+    .toggle-switch.on { background:rgba(0,206,201,0.25); border-color:rgba(0,206,201,0.4); }
+    .toggle-switch::after { content:''; position:absolute; width:16px; height:16px; border-radius:50%; background:var(--text-muted); top:2px; left:2px; transition:all 0.2s; }
+    .toggle-switch.on::after { background:var(--aurora-teal); left:22px; }
+    .danger-zone { background:rgba(255,107,107,0.05); border:1px solid rgba(255,107,107,0.2); border-radius:var(--radius-md); padding:20px; }
+    .danger-zone-title { font-size:12px; font-weight:600; color:var(--danger); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width: 900px) { .profile-grid { grid-template-columns:1fr; } .form-row { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="nebula-orb nebula-orb-1"></div>
+<div class="nebula-orb nebula-orb-2"></div>
+<div class="nebula-orb nebula-orb-3"></div>
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-layout">
+    
+    <nav class="nav-bar">
+    <a href="parent-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="parent-dashboard.html" class="active">Dashboard</a></li>
+      
+
+      <li><a href="student-hellp.html">Help</a></li>
+      
+      <li><a href="student-profile.html">Profile</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>My Profile</h1><div class="subtitle">Manage your account, linked students, and notification settings.</div></div>
+      <div class="topbar-actions"><button class="btn btn-gold" id="saveBtn">💾 Save Settings</button></div>
+    </div>
+
+    <div class="profile-grid">
+      <div>
+        <div class="profile-hero">
+          <div class="hero-glow"></div>
+          <div class="profile-avatar-xl" id="heroAvatar">MP<div class="online-dot"></div></div>
+          <div class="hero-name" id="heroName">Mrs. Mary Pule</div>
+          <div class="hero-role">Parent / Guardian</div>
+          <div class="hero-badges">
+            <span class="badge badge-teal">Verified</span>
+            <span class="badge badge-gold">2025 Cohort</span>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="hero-stat-val" id="heroLinked">1</div><div class="hero-stat-lbl">Linked</div></div>
+            <div class="hero-stat"><div class="hero-stat-val">12</div><div class="hero-stat-lbl">Logins</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="section-title">👤 Personal Information</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="firstName" value="Mary"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="lastName" value="Pule"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="emailField" value="mary.pule@gmail.com"></div>
+            <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="phoneField" value="+267 71 234 567"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Relationship to Student</label>
+            <select class="form-select" id="relationField">
+              <option>Mother</option><option>Father</option><option>Legal Guardian</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🔐 Password & Security</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" type="password" placeholder="••••••••" id="currentPw"></div>
+            <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" placeholder="••••••••" id="newPw"></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="changePwBtn">🔑 Update Password</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🔗 Linked Student Profiles</div>
+          <div id="linkedSection">
+            <div class="linked-student-card" id="sarahCard">
+              <div class="student-avatar-md">SS</div>
+              <div class="student-info">
+                <div class="student-name">Sarah Smith</div>
+                <div><span class="student-token">OMNI-8832-S</span></div>
+                <div class="student-meta">Form 4 · IGCSE · Chemistry, Physics</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+                <a href="parent-dashboard.html" class="btn btn-ghost btn-sm">📊 Dashboard</a>
+                <button class="btn btn-danger btn-sm" id="unlinkBtn">✕ Unlink</button>
+              </div>
+            </div>
+          </div>
+          <div class="empty-link-state" id="emptyLink">
+            <div style="font-size:2.5rem;">🔗</div>
+            <p>No students linked. Go to <strong>Link Student</strong> to connect.</p>
+            <a href="parent-link.html" class="btn btn-ghost btn-sm" style="margin-top:12px;">+ Link a Student</a>
+          </div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--card-border);display:flex;gap:10px;align-items:center;">
+            <a href="parent-link.html" class="btn btn-ghost btn-sm">+ Link Another Student</a>
+            <span style="font-size:12px;color:var(--text-muted);">Max 3 students per account</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🔔 Notification Preferences</div>
+          <div class="toggle-row"><div><div class="toggle-label">Weekly Progress Reports</div><div class="toggle-desc">Emailed every Monday morning</div></div><div class="toggle-switch on" data-key="notif_weekly"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Low Score Alerts</div><div class="toggle-desc">Notify when a quiz score drops below 50%</div></div><div class="toggle-switch on" data-key="notif_alerts"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Tutor Messages</div><div class="toggle-desc">Receive messages from the assigned tutor</div></div><div class="toggle-switch on" data-key="notif_tutor"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">New Subject Enrolment</div><div class="toggle-desc">When your child is added to a new subject</div></div><div class="toggle-switch" data-key="notif_enrol"></div></div>
+        </div>
+
+        <div class="danger-zone">
+          <div class="danger-zone-title">⚠ Danger Zone</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:13.5px;color:var(--silver);font-weight:500;">Delete Account</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Permanently removes your account and unlinks all students.</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Please contact support to delete your account.','warning')">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="omnilearn.js"></script>
+<script src="sidebar.js"></script>
+<script>
+  document.getElementById('sidebar').innerHTML = buildSidebar(PARENT_NAV, 'parent-profile.html', 'Parent Portal');
+  const user = getCurrentUser() || { name: 'Mary Pule', role: 'parent' };
+  populateUserChip(user);
+
+  document.querySelectorAll('.toggle-switch').forEach(sw => {
+    const key = sw.dataset.key;
+    const saved = localStorage.getItem(key);
+    if (saved === 'false') sw.classList.remove('on');
+    sw.addEventListener('click', () => { sw.classList.toggle('on'); localStorage.setItem(key, sw.classList.contains('on')); });
+  });
+
+  if (localStorage.getItem('parentLinkedStudent') === null) localStorage.setItem('parentLinkedStudent', 'OMNI-8832-S');
+  function refreshLinkedUI() {
+    const token = localStorage.getItem('parentLinkedStudent');
+    document.getElementById('sarahCard').style.display = token ? '' : 'none';
+    document.getElementById('emptyLink').style.display = token ? 'none' : '';
+    document.getElementById('heroLinked').textContent = token ? '1' : '0';
+  }
+  refreshLinkedUI();
+
+  document.getElementById('unlinkBtn').addEventListener('click', () => {
+    if (!confirm('Are you sure you want to unlink Sarah Smith?')) return;
+    localStorage.removeItem('parentLinkedStudent');
+    refreshLinkedUI();
+    showToast('Sarah Smith has been unlinked.', 'warning');
+  });
+
+  document.getElementById('changePwBtn').addEventListener('click', () => {
+    const cur = document.getElementById('currentPw').value;
+    const nw = document.getElementById('newPw').value;
+    if (!cur || !nw) { showToast('Please fill in both password fields.', 'warning'); return; }
+    if (nw.length < 8) { showToast('New password must be at least 8 characters.', 'warning'); return; }
+    document.getElementById('currentPw').value = '';
+    document.getElementById('newPw').value = '';
+    showToast('Password updated successfully.', 'success');
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const first = document.getElementById('firstName').value.trim();
+    const last = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('emailField').value.trim();
+    const phone = document.getElementById('phoneField').value.trim();
+    if (!first || !last || !email) { showToast('Name and email are required.', 'warning'); return; }
+    localStorage.setItem('parentProfile', JSON.stringify({ first, last, email, phone }));
+    document.getElementById('heroName').textContent = `${first} ${last}`;
+    const initials = (first[0]||'') + (last[0]||'');
+    document.getElementById('heroAvatar').childNodes[0].textContent = initials;
+    const updatedUser = { ...user, name: `${first} ${last}` };
+    setCurrentUser(updatedUser);
+    populateUserChip(updatedUser);
+    showToast('Profile settings saved successfully!', 'success');
+  });
+
+  const saved = JSON.parse(localStorage.getItem('parentProfile') || 'null');
+  if (saved) {
+    document.getElementById('firstName').value = saved.first || '';
+    document.getElementById('lastName').value = saved.last || '';
+    document.getElementById('emailField').value = saved.email || '';
+    document.getElementById('phoneField').value = saved.phone || '';
+    document.getElementById('heroName').textContent = `${saved.first} ${saved.last}`;
+  }
+</script>
+</body>
+</html>

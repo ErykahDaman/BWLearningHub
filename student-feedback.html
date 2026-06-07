@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Feedback</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .feedback-wrap { max-width: 860px; margin: 0 auto; padding: 2.5rem; }
+
+    .page-hero { margin-bottom: 2rem; }
+    .page-hero h1 { font-family: 'Sora', sans-serif; font-size: 1.7rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Tab switcher */
+    .tab-bar {
+      display: flex;
+      gap: 0.25rem;
+      background: rgba(10,35,83,0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 0.35rem;
+      margin-bottom: 2rem;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 0.6rem 1.4rem;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--indigo), var(--violet)); color: white; box-shadow: 0 4px 16px rgba(91,88,235,0.35); }
+
+    /* Form card */
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 2rem;
+      backdrop-filter: blur(18px);
+    }
+
+    .field-group { margin-bottom: 1.25rem; }
+    .field-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.4rem; }
+    .field-input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      background: rgba(10,35,83,0.55);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      color: var(--white);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(91,88,235,0.15); }
+    .field-input::placeholder { color: var(--muted); }
+    textarea.field-input { resize: vertical; min-height: 120px; }
+    select.field-input { cursor: pointer; }
+    select.field-input option { background: #0d1f4a; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* Star rating */
+    .star-row { display: flex; gap: 0.4rem; }
+    .star {
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+      filter: grayscale(1) opacity(0.4);
+      line-height: 1;
+    }
+    .star.active, .star:hover { filter: none; transform: scale(1.15); }
+    .star-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 0.4rem; }
+
+    /* Type chips (Bug) */
+    .type-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .type-chip {
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .type-chip:hover { color: var(--white); }
+    .type-chip.active { background: rgba(248,113,113,0.15); color: #f87171; border-color: rgba(248,113,113,0.4); }
+
+    /* Feature vote */
+    .vote-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .vote-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: rgba(10,35,83,0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      transition: border-color 0.2s;
+    }
+    .vote-item:hover { border-color: rgba(91,88,235,0.3); }
+    .vote-icon { font-size: 1.3rem; width: 32px; text-align: center; flex-shrink: 0; }
+    .vote-label { flex: 1; font-weight: 600; font-size: 0.88rem; }
+    .vote-btn {
+      padding: 0.35rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(136,153,187,0.25);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Sora', sans-serif;
+    }
+    .vote-btn:hover { border-color: var(--indigo); color: var(--white); }
+    .vote-btn.voted { background: rgba(91,88,235,0.2); color: var(--cyan); border-color: rgba(86,225,233,0.3); }
+    .vote-count { font-size: 0.75rem; color: var(--muted); font-weight: 700; min-width: 24px; text-align: right; }
+
+    /* File upload zone */
+    .upload-zone {
+      border: 2px dashed rgba(136,153,187,0.25);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .upload-zone:hover { border-color: var(--indigo); background: rgba(91,88,235,0.05); }
+    .upload-zone p { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-top: 0.5rem; }
+    .upload-zone span { font-size: 1.8rem; display: block; }
+    #fileInput { display: none; }
+    #fileList { margin-top: 0.75rem; font-size: 0.82rem; color: var(--cyan); font-weight: 600; }
+
+    /* Priority selector */
+    .priority-opts { display: flex; gap: 0.5rem; }
+    .prio-btn {
+      flex: 1;
+      padding: 0.55rem;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .prio-btn[data-level="low"].active   { background: rgba(52,211,153,0.12); color: #34d399; border-color: rgba(52,211,153,0.4); }
+    .prio-btn[data-level="medium"].active { background: rgba(251,191,36,0.12); color: #fbbf24; border-color: rgba(251,191,36,0.4); }
+    .prio-btn[data-level="high"].active  { background: rgba(248,113,113,0.12); color: #f87171; border-color: rgba(248,113,113,0.4); }
+
+    /* Divider */
+    .form-divider { border: none; border-top: 1px solid var(--glass-border); margin: 1.5rem 0; }
+
+    /* Past submissions */
+    .submission-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1rem;
+      background: rgba(10,35,83,0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+    }
+    .submission-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .submission-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.2rem; }
+    .submission-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+    .submission-meta { margin-left: auto; text-align: right; flex-shrink: 0; }
+    .submission-status { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; }
+    .submission-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 0.3rem; }
+
+    /* Thank you state */
+    .thankyou-state {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .thankyou-state .big-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .thankyou-state h2 { font-family: 'Sora', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .thankyou-state p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      margin-top: 2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    @media (max-width: 700px) {
+      .field-row { grid-template-columns: 1fr; }
+      .tab-bar { width: 100%; }
+      .tab-btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="nav-bar">
+    <a href="student-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+<li><a href="student-dashboard.html">Dashboard</a></li>
+      <li><a href="student-subjects.html">Subjects</a></li>
+      <li><a href="student-hellp.html">Help</a></li>
+      <li><a href="student-feedback.html" class="active">Feedback</a></li>
+      <li><a href="student-profile.html">Profile</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+
+  <div class="feedback-wrap">
+
+    <!-- HEADER -->
+    <div class="page-hero fade-up">
+      <div class="badge badge-violet" style="margin-bottom:0.75rem;">Feedback</div>
+      <h1>💬 Share Your Thoughts</h1>
+      <p>Found a bug? Have an idea? Rate your experience. We read everything.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar fade-up-1">
+      <button class="tab-btn active" data-tab="general">⭐ Rate Experience</button>
+      <button class="tab-btn" data-tab="bug">🐛 Report Bug</button>
+      <button class="tab-btn" data-tab="feature">💡 Request Feature</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- TAB: GENERAL FEEDBACK -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="tab-content fade-up-2" id="tab-general">
+      <div class="form-card">
+        <div id="general-form">
+          <div class="field-group">
+            <label>How would you rate your overall experience?</label>
+            <div class="star-row" id="starRow">
+              <span class="star" data-val="1">⭐</span>
+              <span class="star" data-val="2">⭐</span>
+              <span class="star" data-val="3">⭐</span>
+              <span class="star" data-val="4">⭐</span>
+              <span class="star" data-val="5">⭐</span>
+            </div>
+            <div class="star-label" id="starLabel">Click a star to rate</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>Which area are you rating?</label>
+              <select class="field-input" id="genArea">
+                <option value="">Select an area…</option>
+                <option>Study Room AI</option>
+                <option>Subject Content</option>
+                <option>Quiz System</option>
+                <option>Dashboard</option>
+                <option>Overall Platform</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Subject (optional)</label>
+              <select class="field-input">
+                <option value="">Not subject-specific</option>
+                <option>Chemistry</option>
+                <option>Physics</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Tell us more</label>
+            <textarea class="field-input" id="genMessage" placeholder="What do you love? What could be better? Be as specific as you like — your feedback directly shapes the platform."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Would you recommend BWLearningHub to a classmate?</label>
+            <div style="display:flex;gap:0.75rem;margin-top:0.25rem;">
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                <input type="radio" name="recommend" value="yes" style="accent-color:var(--cyan)"> 👍 Yes, definitely
+              </label>
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                <input type="radio" name="recommend" value="maybe" style="accent-color:var(--cyan)"> 🤔 Maybe
+              </label>
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.88rem;font-weight:600;">
+                <input type="radio" name="recommend" value="no" style="accent-color:var(--cyan)"> 👎 Not yet
+              </label>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="submitGeneral" style="width:100%;justify-content:center;margin-top:0.5rem;">✉️ Submit Feedback</button>
+        </div>
+        <div class="thankyou-state" id="general-thanks">
+          <div class="big-icon">🎉</div>
+          <h2>Thank You!</h2>
+          <p>Your feedback has been received. We genuinely appreciate you taking the time — it makes BWLearningHub better for every student.</p>
+          <button class="btn-secondary" onclick="resetForm('general')">Submit Another →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- TAB: BUG REPORT -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="tab-content fade-up-2" id="tab-bug" style="display:none;">
+      <div class="form-card">
+        <div id="bug-form">
+          <div class="field-group">
+            <label>Bug Type</label>
+            <div class="type-chips" id="bugTypeChips">
+              <button class="type-chip" data-type="ui">🖼️ Display / UI</button>
+              <button class="type-chip" data-type="content">📄 Wrong Content</button>
+              <button class="type-chip" data-type="quiz">🧪 Quiz Error</button>
+              <button class="type-chip" data-type="login">🔐 Login / Access</button>
+              <button class="type-chip" data-type="performance">🐌 Slow / Crash</button>
+              <button class="type-chip" data-type="other">❓ Other</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Bug title</label>
+            <input class="field-input" id="bugTitle" placeholder="e.g. Quiz timer keeps resetting on page reload">
+          </div>
+
+          <div class="field-group">
+            <label>Where did it happen?</label>
+            <select class="field-input">
+              <option value="">Select a page…</option>
+              <option>Dashboard</option>
+              <option>My Subjects</option>
+              <option>Study Room</option>
+              <option>Chemistry lessons</option>
+              <option>Physics lessons</option>
+              <option>Quiz page</option>
+              <option>My Reports</option>
+              <option>Profile</option>
+              <option>Login / Register</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Describe what happened</label>
+            <textarea class="field-input" id="bugDesc" placeholder="1. I opened the quiz&#10;2. I clicked question 3&#10;3. The timer jumped from 14:32 back to 20:00&#10;&#10;Be as specific as possible — steps to reproduce are very helpful."></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>Priority</label>
+              <div class="priority-opts">
+                <button class="prio-btn active" data-level="low">🟢 Low</button>
+                <button class="prio-btn" data-level="medium">🟡 Medium</button>
+                <button class="prio-btn" data-level="high">🔴 High</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Browser / Device</label>
+              <input class="field-input" id="bugBrowser" placeholder="e.g. Chrome on Windows 11">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Screenshot (optional)</label>
+            <div class="upload-zone" id="uploadZone">
+              <span>📸</span>
+              <p>Click to attach a screenshot, or drag & drop</p>
+              <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <div id="fileList"></div>
+          </div>
+
+          <button class="btn-primary" id="submitBug" style="width:100%;justify-content:center;margin-top:0.5rem;">🐛 Submit Bug Report</button>
+        </div>
+        <div class="thankyou-state" id="bug-thanks">
+          <div class="big-icon">🐛</div>
+          <h2>Bug Logged!</h2>
+          <p>Your report has been added to our bug tracker. We'll investigate and push a fix as soon as possible. Thank you for helping us improve.</p>
+          <button class="btn-secondary" onclick="resetForm('bug')">Report Another →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- TAB: FEATURE REQUEST -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="tab-content fade-up-2" id="tab-feature" style="display:none;">
+      <div class="form-card">
+        <div id="feature-form">
+          <div class="field-group">
+            <label>Your idea</label>
+            <input class="field-input" id="featureTitle" placeholder="e.g. Add dark-mode flash-cards for quick revision">
+          </div>
+          <div class="field-group">
+            <label>Why would this help you?</label>
+            <textarea class="field-input" id="featureDesc" placeholder="Explain the problem this would solve or how it would improve your studies. The more detail, the better!"></textarea>
+          </div>
+          <div class="field-group">
+            <label>Which subject(s) would benefit most?</label>
+            <select class="field-input">
+              <option value="">All subjects</option>
+              <option>Chemistry</option>
+              <option>Physics</option>
+              <option>Both equally</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="submitFeature" style="width:100%;justify-content:center;margin-top:0.5rem;">💡 Submit Idea</button>
+        </div>
+        <div class="thankyou-state" id="feature-thanks">
+          <div class="big-icon">💡</div>
+          <h2>Idea Received!</h2>
+          <p>Thanks for the suggestion. If it gets enough votes from other students, it'll move to the top of our development roadmap.</p>
+          <button class="btn-secondary" onclick="resetForm('feature')">Submit Another →</button>
+        </div>
+
+        <!-- Community votes -->
+        <hr class="form-divider">
+        <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:1rem;">🗳️ Vote on Existing Ideas</div>
+        <div class="vote-list" id="voteList">
+          <div class="vote-item">
+            <div class="vote-icon">📱</div>
+            <div class="vote-label">Mobile-friendly layout for phones</div>
+            <div class="vote-count" id="vc1">24</div>
+            <button class="vote-btn" data-vc="vc1">▲ Vote</button>
+          </div>
+          <div class="vote-item">
+            <div class="vote-icon">🃏</div>
+            <div class="vote-label">Flashcard mode for key terms</div>
+            <div class="vote-count" id="vc2">19</div>
+            <button class="vote-btn" data-vc="vc2">▲ Vote</button>
+          </div>
+          <div class="vote-item">
+            <div class="vote-icon">📅</div>
+            <div class="vote-label">Personalised study schedule planner</div>
+            <div class="vote-count" id="vc3">17</div>
+            <button class="vote-btn" data-vc="vc3">▲ Vote</button>
+          </div>
+          <div class="vote-item">
+            <div class="vote-icon">📊</div>
+            <div class="vote-label">Downloadable PDF progress report</div>
+            <div class="vote-count" id="vc4">11</div>
+            <button class="vote-btn" data-vc="vc4">▲ Vote</button>
+          </div>
+          <div class="vote-item">
+            <div class="vote-icon">🏅</div>
+            <div class="vote-label">Leaderboard among classmates</div>
+            <div class="vote-count" id="vc5">9</div>
+            <button class="vote-btn" data-vc="vc5">▲ Vote</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAST SUBMISSIONS -->
+    <div class="section-label fade-up-3">Your Past Submissions</div>
+    <div class="fade-up-3">
+      <div class="submission-item">
+        <div class="submission-icon">⭐</div>
+        <div>
+          <div class="submission-title">Experience Rating — Study Room AI</div>
+          <div class="submission-desc">Rated 4 stars. "The AI tutor is incredibly helpful for Chemistry..."</div>
+        </div>
+        <div class="submission-meta">
+          <span class="submission-status badge badge-success">Received</span>
+          <div class="submission-date">28 May 2025</div>
+        </div>
+      </div>
+      <div class="submission-item">
+        <div class="submission-icon">🐛</div>
+        <div>
+          <div class="submission-title">Bug: Progress bar not updating after quiz</div>
+          <div class="submission-desc">The subject card shows 0% even after completing Unit 1.</div>
+        </div>
+        <div class="submission-meta">
+          <span class="submission-status badge badge-indigo">In Review</span>
+          <div class="submission-date">22 May 2025</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="omnilearn.js"></script>
+<script>
+  // Tab switcher
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).style.display = '';
+    });
+  });
+
+  // Star rating
+  let rating = 0;
+  const labels = ['', 'Poor 😕', 'Below average 😐', 'Good 🙂', 'Very good 😊', 'Excellent 🌟'];
+  document.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', () => {
+      rating = parseInt(star.dataset.val);
+      document.querySelectorAll('.star').forEach(s => s.classList.toggle('active', parseInt(s.dataset.val) <= rating));
+      document.getElementById('starLabel').textContent = labels[rating];
+    });
+    star.addEventListener('mouseover', () => {
+      const val = parseInt(star.dataset.val);
+      document.querySelectorAll('.star').forEach(s => s.style.filter = parseInt(s.dataset.val) <= val ? 'none' : 'grayscale(1) opacity(0.4)');
+    });
+    star.addEventListener('mouseout', () => {
+      document.querySelectorAll('.star').forEach(s => s.style.filter = parseInt(s.dataset.val) <= rating ? 'none' : 'grayscale(1) opacity(0.4)');
+    });
+  });
+
+  // General form submit
+  document.getElementById('submitGeneral').addEventListener('click', () => {
+    if (!rating) { showToast('Please select a star rating first.', 'info'); return; }
+    document.getElementById('general-form').style.display = 'none';
+    document.getElementById('general-thanks').style.display = 'block';
+  });
+
+  // Bug type chips
+  document.querySelectorAll('.type-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  // Priority buttons
+  document.querySelectorAll('.prio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.prio-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // File upload
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput  = document.getElementById('fileInput');
+  uploadZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const files = Array.from(fileInput.files).map(f => f.name).join(', ');
+    document.getElementById('fileList').textContent = files ? '📎 ' + files : '';
+  });
+
+  // Bug form submit
+  document.getElementById('submitBug').addEventListener('click', () => {
+    if (!document.getElementById('bugTitle').value.trim()) { showToast('Please enter a bug title.', 'info'); return; }
+    document.getElementById('bug-form').style.display = 'none';
+    document.getElementById('bug-thanks').style.display = 'block';
+  });
+
+  // Feature form submit
+  document.getElementById('submitFeature').addEventListener('click', () => {
+    if (!document.getElementById('featureTitle').value.trim()) { showToast('Please describe your idea.', 'info'); return; }
+    document.getElementById('feature-form').style.display = 'none';
+    document.getElementById('feature-thanks').style.display = 'block';
+  });
+
+  // Vote buttons
+  document.querySelectorAll('.vote-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('voted')) return;
+      btn.classList.add('voted');
+      btn.textContent = '✓ Voted';
+      const vcEl = document.getElementById(btn.dataset.vc);
+      vcEl.textContent = parseInt(vcEl.textContent) + 1;
+    });
+  });
+
+  // Reset forms
+  function resetForm(type) {
+    document.getElementById(type + '-form').style.display = '';
+    document.getElementById(type + '-thanks').style.display = 'none';
+    if (type === 'general') { rating = 0; document.querySelectorAll('.star').forEach(s => { s.classList.remove('active'); s.style.filter = ''; }); document.getElementById('starLabel').textContent = 'Click a star to rate'; }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWLearningHub — Navigate Your Academic Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #05061a;
+    --deep: #080b28;
+    --nebula: #0f1440;
+    --purple: #6c5ce7;
+    --blue: #4a90d9;
+    --teal: #00cec9;
+    --cyan: #56e1e9;
+    --magenta: #bb63ff;
+    --gold: #280d96;
+    --gold2: #67e8ed;
+    --silver: #b0bcd4;
+    --white: #f0f4ff;
+    --muted: #8892b0;
+    --card: rgba(20,26,80,0.5);
+    --border: rgba(108,92,231,0.25);
+    --danger: #e46bff;
+    --success: #00b894;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--midnight);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── STARFIELD ── */
+  #stars-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NEBULA ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+    animation: driftOrb 20s ease-in-out infinite alternate;
+  }
+  .orb-1 { width:600px; height:600px; top:-150px; left:-150px; background:radial-gradient(circle, rgba(108,92,231,0.18), transparent 70%); animation-delay:0s; }
+  .orb-2 { width:500px; height:500px; bottom:-100px; right:-100px; background:radial-gradient(circle, rgba(74,144,217,0.15), transparent 70%); animation-delay:-7s; }
+  .orb-3 { width:350px; height:350px; top:40%; left:50%; transform:translate(-50%,-50%); background:radial-gradient(circle, rgba(0,206,201,0.1), transparent 70%); animation-delay:-14s; }
+  .orb-4 { width:400px; height:400px; top:20%; right:10%; background:radial-gradient(circle, rgba(187,99,255,0.1), transparent 70%); animation-delay:-4s; }
+  @keyframes driftOrb {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    backdrop-filter: blur(24px);
+    background: rgba(5,6,26,0.7);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-planet {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2a3080, #05061a);
+    border: 1px solid rgba(108,92,231,0.5);
+    position: relative;
+    box-shadow: 0 0 12px rgba(108,92,231,0.4);
+    flex-shrink: 0;
+  }
+  .logo-planet::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) rotateX(70deg);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(5, 132, 216, 0.4);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-left: auto;
+    margin-right: 32px;
+  }
+  .nav-links a {
+    font-size: 14px;
+    color: var(--silver);
+    text-decoration: none;
+    transition: color 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-actions { display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-decoration: none;
+    border: none;
+    white-space: nowrap;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--silver);
+  }
+  .btn-ghost:hover { border-color: rgb(36, 3, 97); color: var(--white); }
+  .btn-gold {
+    background: linear-gradient(135deg, #330591, #4a15f6);
+    color: #0a0b1e;
+    font-weight: 600;
+    box-shadow: 0 4px 20px rgba(240,196,64,0.3);
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(240,196,64,0.45); }
+  .btn-purple {
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+    box-shadow: 0 4px 20px rgba(108,92,231,0.35);
+  }
+  .btn-purple:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(108,92,231,0.5); }
+  .btn-lg { padding: 14px 32px; font-size: 16px; border-radius: 12px; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    border-radius: 30px;
+    background: rgba(240,196,64,0.08);
+    border: 1px solid rgba(240,196,64,0.25);
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(44px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 10px;
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+  .hero-title .word-bw { color: var(--gold); }
+  .hero-title .word-accent {
+    display: block;
+    background: linear-gradient(135deg, #6c5ce7, #bb63ff, #56e1e9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+  }
+  .hero-sub {
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--muted);
+    max-width: 580px;
+    margin: 24px auto 48px;
+    line-height: 1.75;
+    animation: fadeUp 0.9s 0.35s ease both;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.9s 0.5s ease both;
+    margin-bottom: 80px;
+  }
+
+  /* Floating planet */
+  .hero-planet-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 60px;
+    animation: floatPlanet 8s ease-in-out infinite, fadeUp 1s 0.15s ease both;
+  }
+  .hero-planet {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a3580 0%, #0a0f3a 50%, #05061a 100%);
+    border: 2px solid rgba(108,92,231,0.4);
+    box-shadow:
+      0 0 40px rgba(108,92,231,0.25),
+      0 0 80px rgba(108,92,231,0.12),
+      inset 0 0 30px rgba(108,92,231,0.1);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .hero-planet::before {
+    content: '';
+    position: absolute;
+    inset: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, rgba(108,92,231,0.3) 0%, transparent 60%);
+  }
+  /* Owl mascot */
+  .owl {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 56px;
+    filter: drop-shadow(0 0 12px rgba(108,92,231,0.6));
+    animation: owlBlink 4s ease-in-out infinite;
+  }
+  @keyframes owlBlink { 0%,90%,100%{transform:translate(-50%,-50%) scaleY(1)} 95%{transform:translate(-50%,-50%) scaleY(0.85)} }
+  .hero-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 1.5px solid;
+    transform-origin: center center;
+  }
+  .ring-1 {
+    width: 240px; height: 100px;
+    margin-left: -120px; margin-top: -50px;
+    border-color: rgba(240,196,64,0.3);
+    transform: rotateX(75deg);
+    animation: spinRing 20s linear infinite;
+  }
+  .ring-2 {
+    width: 300px; height: 130px;
+    margin-left: -150px; margin-top: -65px;
+    border-color: rgba(108,92,231,0.2);
+    transform: rotateX(72deg) rotateZ(20deg);
+    animation: spinRing 28s linear infinite reverse;
+  }
+  @keyframes spinRing { from{transform:rotateX(75deg) rotateZ(0deg)} to{transform:rotateX(75deg) rotateZ(360deg)} }
+  @keyframes floatPlanet { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+
+  /* Orbiting dots */
+  .orbit-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    margin: -4px;
+  }
+  .dot-1 { background:var(--gold); box-shadow:0 0 8px var(--gold); animation: orbitA 6s linear infinite; }
+  .dot-2 { background:var(--teal); box-shadow:0 0 8px var(--teal); animation: orbitB 10s linear infinite; }
+  .dot-3 { background:var(--magenta); box-shadow:0 0 8px var(--magenta); animation: orbitA 8s linear infinite reverse; width:5px;height:5px;margin:-2.5px; }
+  @keyframes orbitA {
+    from { transform: rotate(0deg) translateX(110px); }
+    to   { transform: rotate(360deg) translateX(110px); }
+  }
+  @keyframes orbitB {
+    from { transform: rotate(90deg) translateX(140px); }
+    to   { transform: rotate(450deg) translateX(140px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeIn 1s 1s ease both;
+  }
+  .scroll-mouse {
+    width: 22px; height: 36px;
+    border: 1.5px solid rgba(108,92,231,0.4);
+    border-radius: 12px;
+    position: relative;
+  }
+  .scroll-mouse::after {
+    content: '';
+    position: absolute;
+    top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 3px; height: 8px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: scrollDot 2s ease-in-out infinite;
+  }
+  @keyframes scrollDot { 0%{opacity:1;top:6px} 100%{opacity:0;top:20px} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ── STATS BAND ── */
+  .stats-band {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    max-width: 800px;
+    margin: 0 auto 100px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 28px 20px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-val {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-lbl { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  /* ── FEATURES ── */
+  section { position: relative; z-index: 1; }
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+  .section-label::before { content:''; width:24px; height:1px; background:var(--teal); }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 14px;
+    line-height: 1.15;
+  }
+  .section-sub { font-size: 15px; color: var(--muted); max-width: 520px; line-height: 1.7; }
+
+  .features-section {
+    padding: 0 40px 120px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .features-header { margin-bottom: 60px; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .feat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    backdrop-filter: blur(16px);
+    transition: all 0.3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .feat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(240,196,64,0.3), transparent);
+  }
+  .feat-card:hover {
+    border-color: rgba(108,92,231,0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .feat-card.large { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .feat-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+  .feat-icon.purple { background:rgba(108,92,231,0.2); border:1px solid rgba(108,92,231,0.35); }
+  .feat-icon.teal   { background:rgba(0,206,201,0.2);  border:1px solid rgba(0,206,201,0.35); }
+  .feat-icon.gold   { background:rgba(240,196,64,0.2); border:1px solid rgba(240,196,64,0.35); }
+  .feat-icon.blue   { background:rgba(74,144,217,0.2); border:1px solid rgba(74,144,217,0.35); }
+  .feat-icon.magenta{ background:rgba(187,99,255,0.2); border:1px solid rgba(187,99,255,0.35); }
+  .feat-title { font-family:'Cinzel',serif; font-size:17px; color:var(--white); margin-bottom:10px; }
+  .feat-desc { font-size:14px; color:var(--muted); line-height:1.7; }
+  .feat-tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(108,92,231,0.15);
+    border: 1px solid rgba(108,92,231,0.3);
+    font-size: 11px;
+    color: var(--silver);
+    letter-spacing: 1px;
+  }
+
+  /* Mini AI demo inside large card */
+  .ai-demo {
+    background: rgba(5,6,26,0.6);
+    border: 1px solid rgba(108,92,231,0.3);
+    border-radius: 16px;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .ai-msg { display:flex; gap:12px; margin-bottom:14px; align-items:flex-start; }
+  .ai-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    line-height: 1.5;
+    max-width: 90%;
+  }
+  .ai-bubble.bot { background:rgba(108,92,231,0.2); border:1px solid rgba(108,92,231,0.3); color:var(--silver); }
+  .ai-bubble.user { background:rgba(240,196,64,0.1); border:1px solid rgba(240,196,64,0.25); color:var(--gold2); margin-left:auto; }
+  .ai-avatar { width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#bb63ff);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0; }
+  .typing { display:flex; gap:4px; align-items:center; padding:8px 14px; }
+  .typing span { width:5px;height:5px;border-radius:50%;background:var(--purple);animation:typingDot 1.2s ease-in-out infinite; }
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes typingDot { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-4px)} }
+
+  /* ── PORTALS ── */
+  .portals-section {
+    padding: 0 40px 120px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .portals-header { margin-bottom: 50px; }
+  .portals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .portal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 28px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.35s;
+    backdrop-filter: blur(16px);
+    text-decoration: none;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .portal-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gradient-var, linear-gradient(90deg, #6c5ce7, #bb63ff));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .portal-card:hover::after { transform: scaleX(1); }
+  .portal-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.45);
+  }
+  .portal-card.student { --gradient-var: linear-gradient(90deg, #6c5ce7, #a29bfe); }
+  .portal-card.student:hover { border-color:rgba(108,92,231,0.6); }
+  .portal-card.parent  { --gradient-var: linear-gradient(90deg, #00cec9, #56e1e9); }
+  .portal-card.parent:hover  { border-color:rgba(0,206,201,0.6); }
+  .portal-card.tutor   { --gradient-var: linear-gradient(90deg, #f0c040, #fde68a); }
+  .portal-card.tutor:hover   { border-color:rgba(240,196,64,0.6); }
+  .portal-orb {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .portal-card:hover .portal-orb { transform: scale(1.1) rotate(8deg); }
+  .portal-orb.purple { background:radial-gradient(circle, rgba(108,92,231,0.3), rgba(108,92,231,0.08)); border:1px solid rgba(108,92,231,0.4); box-shadow:0 0 20px rgba(108,92,231,0.2); }
+  .portal-orb.teal   { background:radial-gradient(circle, rgba(0,206,201,0.3), rgba(0,206,201,0.08)); border:1px solid rgba(0,206,201,0.4); box-shadow:0 0 20px rgba(0,206,201,0.2); }
+  .portal-orb.gold   { background:radial-gradient(circle, rgba(240,196,64,0.3), rgba(240,196,64,0.08)); border:1px solid rgba(240,196,64,0.4); box-shadow:0 0 20px rgba(240,196,64,0.2); }
+  .portal-name { font-family:'Cinzel',serif; font-size:22px; color:var(--white); margin-bottom:10px; }
+  .portal-desc { font-size:13.5px; color:var(--muted); line-height:1.7; margin-bottom:24px; }
+  .portal-feats { list-style:none; text-align:left; }
+  .portal-feats li {
+    font-size:12.5px; color:var(--silver);
+    padding:6px 0;
+    border-bottom:1px solid rgba(108,92,231,0.08);
+    display:flex; align-items:center; gap:8px;
+  }
+  .portal-feats li::before { content:'✦'; color:var(--gold); font-size:8px; }
+  .portal-feats li:last-child { border-bottom:none; }
+
+  /* ── SUBJECTS ── */
+  .subjects-section {
+    padding: 0 40px 120px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 50px;
+  }
+  .subject-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-card:hover { transform:translateY(-4px); }
+  .subject-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .subject-emoji { font-size: 32px; margin-bottom: 12px; display: block; }
+  .subject-name { font-family:'Cinzel',serif; font-size:14px; color:var(--white); margin-bottom:6px; }
+  .subject-code { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:14px; }
+  .subject-units { font-size:12px; color:var(--silver); }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    padding: 0 40px 120px;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(74,144,217,0.1));
+    border: 1px solid rgba(108,92,231,0.35);
+    border-radius: 32px;
+    padding: 70px 60px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .cta-title { font-family:'Cinzel',serif; font-size:36px; color:var(--white); margin-bottom:16px; line-height:1.2; }
+  .cta-sub { font-size:16px; color:var(--muted); margin-bottom:36px; line-height:1.6; }
+  .cta-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--gold); }
+  .footer-links { display:flex; gap:24px; }
+
+  /* ── SHOOTING STARS ── */
+  .shooting-star {
+    position: fixed;
+    width: 120px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(240,196,64,0.9));
+    border-radius: 1px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    animation: shoot 6s linear infinite;
+  }
+  @keyframes shoot {
+    0%   { opacity:0; transform: translateX(-200px) translateY(0) rotate(-30deg); }
+    10%  { opacity:1; }
+    80%  { opacity:1; }
+    100% { opacity:0; transform: translateX(calc(100vw + 200px)) translateY(200px) rotate(-30deg); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .feat-card.large { grid-column:span 1; grid-template-columns:1fr; }
+    .portals-grid { grid-template-columns: 1fr; }
+    .subjects-grid { grid-template-columns: repeat(2,1fr); }
+    .nav-links { display:none; }
+    footer { flex-direction:column; gap:16px; text-align:center; }
+    .cta-box { padding:50px 30px; }
+  }
+
+  /* Reveal on scroll */
+  .reveal { opacity:0; transform:translateY(40px); transition:all 0.7s cubic-bezier(0.22,0.61,0.36,1); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Background elements -->
+<canvas id="stars-canvas"></canvas>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
+
+<!-- Shooting stars -->
+<div class="shooting-star" style="top:15%; animation-delay:0s;"></div>
+<div class="shooting-star" style="top:35%; animation-delay:2.5s;"></div>
+<div class="shooting-star" style="top:60%; animation-delay:5s;"></div>
+<div class="shooting-star" style="top:80%; animation-delay:1.2s;"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-planet"></div>
+    BWLearningHub
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#portals">Portals</a>
+    <a href="#subjects">Subjects</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="register.html" class="btn btn-gold">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    BGCSE &amp; IGCSE Academic Platform · Botswana
+  </div>
+  <p class="hero-eyebrow">Navigate Your Academic Universe</p>
+
+  <!-- Floating planet -->
+  <div class="hero-planet-wrap">
+    <div class="hero-ring ring-1"></div>
+    <div class="hero-ring ring-2"></div>
+    <div class="hero-planet">
+      <div class="owl">🦉</div>
+    </div>
+    <div class="orbit-dot dot-1"></div>
+    <div class="orbit-dot dot-2"></div>
+    <div class="orbit-dot dot-3"></div>
+  </div>
+
+  <h1 class="hero-title">
+    Learn Without
+    <span class="word-accent">Limits.</span>
+  </h1>
+  <p class="hero-sub">
+    BWLearningHub gives BGCSE and IGCSE students structured notes, live assessments, 
+    AI-powered guidance, and parent progress tracking — all in one celestial platform.
+  </p>
+  <div class="hero-cta">
+    <a href="register.html" class="btn btn-gold btn-lg">Begin Your Journey →</a>
+    <a href="#features" class="btn btn-ghost btn-lg">Explore Features</a>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-mouse"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div style="position:relative;z-index:1;padding:0 40px;">
+  <div class="stats-band reveal">
+    <div class="stat-item">
+      <span class="stat-val" data-target="4">0</span>
+      <div class="stat-lbl">Core Subjects</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val" data-target="3">0</span>
+      <div class="stat-lbl">User Portals</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val">AI</span>
+      <div class="stat-lbl">Krissy Tutor</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val">100%</span>
+      <div class="stat-lbl">Syllabus-Aligned</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-header reveal">
+    <div class="section-label">Platform Features</div>
+    <h2 class="section-title">Everything you need<br>to excel in exams.</h2>
+    <p class="section-sub">Built specifically for the Botswana curriculum — BGCSE and IGCSE pathways with full syllabus coverage.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card reveal">
+      <div class="feat-icon purple">📚</div>
+      <div class="feat-title">Syllabus-Mapped Notes</div>
+      <p class="feat-desc">Every topic, subtopic, and unit aligned to the official BGCSE and IGCSE syllabi — structured the way your examiners think.</p>
+      <span class="feat-tag">Notes + Study Rooms</span>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:0.1s">
+      <div class="feat-icon teal">🧪</div>
+      <div class="feat-title">Timed Assessments</div>
+      <p class="feat-desc">Daily, weekly, and monthly tests with live countdowns. Auto-marking and instant feedback after every submission.</p>
+      <span class="feat-tag">Quiz Engine</span>
+    </div>
+    <div class="feat-card large reveal" style="transition-delay:0.2s">
+      <div>
+        <div class="feat-icon magenta">🤖</div>
+        <div class="feat-title">Krissy AI Tutor</div>
+        <p class="feat-desc">Your personal cosmic AI guide. Ask questions, get topic breakdowns, and receive a personalised study plan built around your weak areas. Available 24/7, never judges, always explains.</p>
+        <span class="feat-tag">Powered by AI</span>
+      </div>
+      <div class="ai-demo">
+        <div class="ai-msg">
+          <div class="ai-avatar">🤖</div>
+          <div class="ai-bubble bot">Hi! I'm Krissy. What topic are you struggling with today?</div>
+        </div>
+        <div class="ai-msg" style="flex-direction:row-reverse">
+          <div class="ai-bubble user">Algebraic fractions in IGCSE Maths</div>
+        </div>
+        <div class="ai-msg">
+          <div class="ai-avatar">🤖</div>
+          <div class="ai-bubble bot">
+            <div class="typing"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:0.3s">
+      <div class="feat-icon blue">📊</div>
+      <div class="feat-title">Parent Dashboard</div>
+      <p class="feat-desc">Parents see real-time charts, weak topic alerts, and performance trends — all the evidence needed to make informed decisions.</p>
+      <span class="feat-tag">Live Analytics</span>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:0.4s">
+      <div class="feat-icon gold">🏫</div>
+      <div class="feat-title">Tutor Control Centre</div>
+      <p class="feat-desc">Build subject trees, upload content, manage enrolments, and track every student from a powerful admin dashboard.</p>
+      <span class="feat-tag">Curriculum Builder</span>
+    </div>
+  </div>
+</section>
+
+<!-- PORTALS -->
+<section class="portals-section" id="portals">
+  <div class="portals-header reveal">
+    <div class="section-label">Three Portals</div>
+    <h2 class="section-title">One Universe.</h2>
+    <p class="section-sub">Each user type has a tailored workspace built precisely for their role.</p>
+  </div>
+  <div class="portals-grid">
+    <a href="login.html" class="portal-card student reveal">
+      <div class="portal-orb purple">🎓</div>
+      <div class="portal-name">Student</div>
+      <p class="portal-desc">Your study command centre with AI guidance, assessments, and progress tracking.</p>
+      <ul class="portal-feats">
+        <li>Subject notes &amp; study rooms</li>
+        <li>Timed quiz assessments</li>
+        <li>Krissy AI tutor chat</li>
+        <li>Personal grade reports</li>
+      </ul>
+    </a>
+    <a href="login.html" class="portal-card parent reveal" style="transition-delay:0.1s">
+      <div class="portal-orb teal">👪</div>
+      <div class="portal-name">Parent</div>
+      <p class="portal-desc">Monitor your child's academic universe with live charts and smart recommendations.</p>
+      <ul class="portal-feats">
+        <li>Performance overview chart</li>
+        <li>Weak topic alerts</li>
+        <li>Weekly progress comparison</li>
+        <li>Tutor recommendations</li>
+      </ul>
+    </a>
+    <a href="login.html" class="portal-card tutor reveal" style="transition-delay:0.2s">
+      <div class="portal-orb gold">🏫</div>
+      <div class="portal-name">Tutor</div>
+      <p class="portal-desc">Build the academic structure, enrol students, upload content, and monitor all records.</p>
+      <ul class="portal-feats">
+        <li>Subject &amp; topic builder</li>
+        <li>Student enrolment manager</li>
+        <li>Content upload centre</li>
+        <li>Full student monitor grid</li>
+      </ul>
+    </a>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section class="subjects-section" id="subjects">
+  <div class="reveal">
+    <div class="section-label">Academic Tracks</div>
+    <h2 class="section-title">Core Subjects.</h2>
+    <p class="section-sub">All four core subjects available with full syllabus coverage for both BGCSE and IGCSE pathways.</p>
+  </div>
+  <div class="subjects-grid">
+    <div class="subject-card reveal">
+      <div class="subject-bar" style="background:linear-gradient(90deg,#6c5ce7,#a29bfe)"></div>
+      <span class="subject-emoji">🔢</span>
+      <div class="subject-name">Mathematics</div>
+      <div class="subject-code">IGCSE 0580 / BGCSE</div>
+      <div class="subject-units">5 Units · Extended &amp; Core</div>
+    </div>
+    <div class="subject-card reveal" style="transition-delay:0.1s">
+      <div class="subject-bar" style="background:linear-gradient(90deg,#00cec9,#56e1e9)"></div>
+      <span class="subject-emoji">🔬</span>
+      <div class="subject-name">Sciences</div>
+      <div class="subject-code">IGCSE 0654 / Co-ordinated</div>
+      <div class="subject-units">8 Units · Biology, Chemistry, Physics</div>
+    </div>
+    <div class="subject-card reveal" style="transition-delay:0.2s">
+      <div class="subject-bar" style="background:linear-gradient(90deg,#4a90d9,#6c5ce7)"></div>
+      <span class="subject-emoji">📖</span>
+      <div class="subject-name">English</div>
+      <div class="subject-code">IGCSE 0500 / First Language</div>
+      <div class="subject-units">4 Units · Language &amp; Literature</div>
+    </div>
+    <div class="subject-card reveal" style="transition-delay:0.3s">
+      <div class="subject-bar" style="background:linear-gradient(90deg,#f0c040,#fde68a)"></div>
+      <span class="subject-emoji">💼</span>
+      <div class="subject-name">Business Studies</div>
+      <div class="subject-code">BGCSE 0513</div>
+      <div class="subject-units">6 Units · Theory &amp; Application</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box reveal">
+    <div class="section-label" style="justify-content:center">Ready to Launch?</div>
+    <h2 class="cta-title">Start your academic<br>journey today.</h2>
+    <p class="cta-sub">Join students across Botswana navigating their BGCSE and IGCSE paths with BWLearningHub.</p>
+    <div class="cta-row">
+      <a href="register.html" class="btn btn-gold btn-lg">Create Free Account →</a>
+      <a href="login.html" class="btn btn-ghost btn-lg">Sign In</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="font-family:'Cinzel',serif;color:var(--gold);font-size:16px;">✦ BWLearningHub</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="contact.html">Contact</a>
+    <a href="about.html">About</a>
+  </div>
+  <div>© 2025 BWLearningHub · All rights reserved</div>
+</footer>
+
+<script>
+// ── Starfield canvas ──
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 3000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      opacity: Math.random() * 0.7 + 0.2,
+      speed: Math.random() * 0.0005 + 0.0002,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.15 ? '#f0c040' : Math.random() < 0.1 ? '#56e1e9' : '#b0bcd4'
+    });
+  }
+}
+
+let t = 0;
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  t += 0.01;
+  stars.forEach(s => {
+    const flicker = s.opacity * (0.7 + 0.3 * Math.sin(t * s.speed * 1000 + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color;
+    ctx.globalAlpha = flicker;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', () => { resize(); initStars(); });
+resize();
+initStars();
+drawStars();
+
+// ── Scroll reveal ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+// ── Counter animation ──
+function animateCounter(el, target) {
+  let current = 0;
+  const step = target / 40;
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = Math.round(current);
+  }, 30);
+}
+
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[data-target]').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.target));
+      });
+      statObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stats-band').forEach(el => statObserver.observe(el));
+
+// ── Navbar scroll opacity ──
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.style.background = window.scrollY > 60 ? 'rgba(5,6,26,0.95)' : 'rgba(5,6,26,0.7)';
+});
+
+// ── Typing animation in AI demo ──
+const typingMsg = document.querySelector('.typing')?.closest('.ai-bubble');
+if (typingMsg) {
+  setTimeout(() => {
+    typingMsg.innerHTML = 'Great! Let me break down simplifying algebraic fractions step by step. First, always factor both numerator and denominator...';
+    typingMsg.style.transition = 'all 0.3s';
+  }, 3000);
+  setInterval(() => {
+    typingMsg.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    setTimeout(() => {
+      const answers = [
+        'Great! Let me break down algebraic fractions step by step. First, factor the numerator and denominator...',
+        'For IGCSE Maths, this topic carries about 8% of marks. Here\'s what you need to know...',
+        'Common mistake: students forget to check if factors cancel. Let\'s practise with an example...'
+      ];
+      typingMsg.textContent = answers[Math.floor(Math.random() * answers.length)];
+    }, 1500);
+  }, 7000);
+}
+
+// ── Parallax on hero planet ──
+document.addEventListener('mousemove', (e) => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 20;
+  const y = (e.clientY / window.innerHeight - 0.5) * 20;
+  const planet = document.querySelector('.hero-planet-wrap');
+  if (planet) planet.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+});
+</script>
+</body>
+</html>

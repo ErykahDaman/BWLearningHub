@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Feedback</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:860px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+
+    .fb-container { padding:2rem 2.5rem; max-width:860px; margin:0 auto; }
+
+    /* Type selector tabs */
+    .type-tabs { display:flex; gap:0.6rem; margin-bottom:2rem; flex-wrap:wrap; }
+    .type-tab {
+      padding:0.55rem 1.1rem; border-radius:99px;
+      border:1px solid var(--glass-border); background:rgba(10,35,83,0.3);
+      color:var(--muted); font-size:0.83rem; font-weight:700;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .type-tab:hover { border-color:rgba(86,225,233,0.4); color:var(--white); }
+    .type-tab.active { background:rgba(91,88,235,0.25); border-color:var(--indigo); color:var(--white); }
+
+    /* Star rating */
+    .star-group { display:flex; gap:0.4rem; margin:0.5rem 0 1.5rem; }
+    .star {
+      font-size:2rem; cursor:pointer; transition:transform 0.15s;
+      filter:grayscale(1) opacity(0.4);
+    }
+    .star:hover, .star.active { filter:none; transform:scale(1.2); }
+    .star-label { font-size:0.82rem; color:var(--muted); font-weight:600; margin-top:0.25rem; }
+
+    /* Rating breakdown */
+    .rating-row { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem; }
+    .rating-row .rl { font-size:0.82rem; color:var(--muted); font-weight:700; min-width:110px; }
+    .rating-bar-track { flex:1; height:6px; background:rgba(136,153,187,0.15); border-radius:99px; overflow:hidden; }
+    .rating-bar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--indigo),var(--cyan)); transition:width 0.5s ease; }
+    .rating-row .rv { font-size:0.82rem; color:var(--white); font-weight:700; min-width:22px; text-align:right; }
+
+    /* Feature vote */
+    .feature-vote-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1.5rem; }
+    .feature-vote-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0.85rem 1rem; border-radius:12px;
+      background:rgba(10,35,83,0.3); border:1px solid var(--glass-border);
+      transition:all 0.2s;
+    }
+    .feature-vote-item:hover { border-color:rgba(86,225,233,0.3); }
+    .feature-vote-item.voted { background:rgba(91,88,235,0.15); border-color:rgba(91,88,235,0.4); }
+    .feature-vote-label { font-size:0.86rem; font-weight:700; color:var(--white); }
+    .feature-vote-sub { font-size:0.74rem; color:var(--muted); margin-top:0.1rem; }
+    .vote-btn {
+      display:flex; align-items:center; gap:0.35rem;
+      padding:0.35rem 0.75rem; border-radius:99px;
+      background:rgba(136,153,187,0.1); border:1px solid var(--glass-border);
+      color:var(--muted); font-size:0.78rem; font-weight:700;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .vote-btn:hover { background:rgba(91,88,235,0.2); color:var(--white); border-color:var(--indigo); }
+    .vote-btn.voted { background:rgba(91,88,235,0.25); color:#a5a3ff; border-color:var(--indigo); }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-label { display:block; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.45rem; }
+    .form-input, .form-select, .form-textarea {
+      width:100%; padding:0.7rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--indigo); }
+    .form-input::placeholder, .form-textarea::placeholder { color:var(--muted); }
+    .form-select option { background:#0d1f4a; }
+    .form-textarea { resize:vertical; min-height:100px; }
+
+    .section-heading { font-family:'Sora',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:1rem; color:var(--white); }
+
+    /* Submitted state */
+    .success-state { display:none; text-align:center; padding:3rem 2rem; }
+    .success-state .big-emoji { font-size:4rem; margin-bottom:1rem; animation:bounceIn 0.5s; }
+    .success-state h2 { font-family:'Sora',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:0.5rem; }
+    .success-state p { color:var(--muted); font-size:0.92rem; max-width:380px; margin:0 auto; }
+    @keyframes bounceIn { 0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1} }
+
+    /* Feedback history */
+    .fb-history-item {
+      display:flex; align-items:flex-start; gap:1rem;
+      padding:1rem 0; border-bottom:1px solid rgba(136,153,187,0.1);
+    }
+    .fb-history-item:last-child { border-bottom:none; }
+    .fb-hist-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; background:rgba(91,88,235,0.15); border:1px solid rgba(91,88,235,0.3); }
+    .fb-hist-title { font-size:0.88rem; font-weight:700; color:var(--white); }
+    .fb-hist-meta { font-size:0.76rem; color:var(--muted); margin-top:0.15rem; }
+    .fb-hist-status { font-size:0.72rem; font-weight:700; padding:0.15rem 0.6rem; border-radius:99px; margin-top:0.3rem; display:inline-block; }
+    .fb-hist-status.pending { background:rgba(251,191,36,0.1); color:#fbbf24; border:1px solid rgba(251,191,36,0.3); }
+    .fb-hist-status.reviewed { background:rgba(52,211,153,0.1); color:#34d399; border:1px solid rgba(52,211,153,0.3); }
+    .fb-hist-status.planned { background:rgba(91,88,235,0.15); color:#a5a3ff; border:1px solid rgba(91,88,235,0.3); }
+
+    /* Char counter */
+    .char-count { font-size:0.75rem; color:var(--muted); text-align:right; margin-top:0.25rem; }
+    .char-count.warn { color:#f87171; }
+
+    .fb-cols { display:grid; grid-template-columns:1fr 320px; gap:1.5rem; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assessment-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-monitor.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">💬 Share Your Thoughts</div>
+    <h1>Feedback</h1>
+    <p>Help us improve BWLearningHub — your input shapes every update we ship.</p>
+  </div>
+
+  <div class="fb-container">
+    <div class="fb-cols">
+
+      <!-- Left: form -->
+      <div>
+
+        <!-- Feedback type tabs -->
+        <div class="type-tabs fade-up-1">
+          <div class="type-tab active" onclick="selectTab(this,'general')">💬 General</div>
+          <div class="type-tab" onclick="selectTab(this,'bug')">🐛 Bug Report</div>
+          <div class="type-tab" onclick="selectTab(this,'feature')">✨ Feature Request</div>
+          <div class="type-tab" onclick="selectTab(this,'compliment')">🌟 Compliment</div>
+        </div>
+
+        <!-- Feedback form -->
+        <div id="feedbackForm">
+          <div class="glass-card fade-up-2" style="margin-bottom:1.5rem;">
+            <div class="section-heading" id="formTitle">💬 General Feedback</div>
+
+            <!-- Rating (hidden for bug) -->
+            <div id="ratingBlock">
+              <div class="form-label">Overall Rating</div>
+              <div class="star-group" id="stars">
+                <span class="star" data-val="1" onclick="rateStar(1)">⭐</span>
+                <span class="star" data-val="2" onclick="rateStar(2)">⭐</span>
+                <span class="star" data-val="3" onclick="rateStar(3)">⭐</span>
+                <span class="star" data-val="4" onclick="rateStar(4)">⭐</span>
+                <span class="star" data-val="5" onclick="rateStar(5)">⭐</span>
+              </div>
+              <div class="star-label" id="starLabel">Select a rating</div>
+            </div>
+
+            <!-- Bug-specific fields -->
+            <div id="bugFields" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">Page / Feature Where Bug Occurred</label>
+                <select class="form-select">
+                  <option style="background:#0d1f4a">Select a page…</option>
+                  <option style="background:#0d1f4a">Dashboard</option>
+                  <option style="background:#0d1f4a">Subject Builder</option>
+                  <option style="background:#0d1f4a">Content Manager</option>
+                  <option style="background:#0d1f4a">Assessment Creator</option>
+                  <option style="background:#0d1f4a">Enrolment Manager</option>
+                  <option style="background:#0d1f4a">Student Monitor</option>
+                  <option style="background:#0d1f4a">Profile / Settings</option>
+                  <option style="background:#0d1f4a">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Severity</label>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <label style="cursor:pointer;display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;">
+                    <input type="radio" name="severity" value="low" checked style="accent-color:var(--cyan)"> 🟡 Minor
+                  </label>
+                  <label style="cursor:pointer;display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;">
+                    <input type="radio" name="severity" value="medium" style="accent-color:var(--cyan)"> 🟠 Moderate
+                  </label>
+                  <label style="cursor:pointer;display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;">
+                    <input type="radio" name="severity" value="high" style="accent-color:var(--cyan)"> 🔴 Critical
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:0.5rem;">
+              <label class="form-label" id="mainLabel">Your Feedback</label>
+              <textarea class="form-textarea" id="feedbackText" placeholder="Tell us what's on your mind…" oninput="countChars()" maxlength="1000"></textarea>
+              <div class="char-count" id="charCount">0 / 1000</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Your Name (optional)</label>
+              <input type="text" class="form-input" id="fbName" placeholder="Mr. Thabo K." value="Mr. Thabo K.">
+            </div>
+
+            <div style="display:flex;gap:0.75rem;margin-top:0.25rem;">
+              <button class="btn-primary" onclick="submitFeedback()">📤 Submit Feedback</button>
+              <button class="btn-secondary" onclick="resetForm()">Clear</button>
+            </div>
+          </div>
+
+          <!-- Feature vote section (shown when type = feature) -->
+          <div id="featureVoteBlock" class="glass-card fade-up-3" style="display:none;margin-bottom:1.5rem;">
+            <div class="section-heading">🗳️ Vote on Upcoming Features</div>
+            <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;">Already planning these — vote to move yours up the priority list.</p>
+            <div class="feature-vote-grid" id="featureVotes">
+              <div class="feature-vote-item" id="fv1">
+                <div>
+                  <div class="feature-vote-label">AI Quiz Generator</div>
+                  <div class="feature-vote-sub">Auto-generate quizzes from content</div>
+                </div>
+                <div class="vote-btn" id="vb1" onclick="toggleVote('fv1','vb1')">👍 <span id="vc1">47</span></div>
+              </div>
+              <div class="feature-vote-item" id="fv2">
+                <div>
+                  <div class="feature-vote-label">Parent Portal</div>
+                  <div class="feature-vote-sub">Dedicated parent progress view</div>
+                </div>
+                <div class="vote-btn" id="vb2" onclick="toggleVote('fv2','vb2')">👍 <span id="vc2">38</span></div>
+              </div>
+              <div class="feature-vote-item" id="fv3">
+                <div>
+                  <div class="feature-vote-label">Live Sessions</div>
+                  <div class="feature-vote-sub">In-platform video lessons</div>
+                </div>
+                <div class="vote-btn" id="vb3" onclick="toggleVote('fv3','vb3')">👍 <span id="vc3">62</span></div>
+              </div>
+              <div class="feature-vote-item" id="fv4">
+                <div>
+                  <div class="feature-vote-label">Offline Mode</div>
+                  <div class="feature-vote-sub">Download content for offline study</div>
+                </div>
+                <div class="vote-btn" id="vb4" onclick="toggleVote('fv4','vb4')">👍 <span id="vc4">29</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success state -->
+        <div id="successState" class="glass-card success-state">
+          <div class="big-emoji">🎉</div>
+          <h2>Thank you, Thabo!</h2>
+          <p>Your feedback has been received. We read every submission and use it to improve BWLearningHub for tutors across Botswana.</p>
+          <button class="btn-primary" onclick="resetAll()" style="margin-top:1.5rem;">Submit More Feedback</button>
+        </div>
+
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+
+        <!-- Rating summary -->
+        <div class="glass-card fade-up-1" style="margin-bottom:1.5rem;">
+          <div class="section-heading">📊 Platform Ratings</div>
+          <div style="text-align:center;margin-bottom:1.25rem;">
+            <div style="font-family:'Sora',sans-serif;font-size:3rem;font-weight:800;color:var(--white);line-height:1;">4.7</div>
+            <div style="font-size:1.1rem;margin:0.25rem 0;">⭐⭐⭐⭐⭐</div>
+            <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">Based on 124 tutor reviews</div>
+          </div>
+          <div class="rating-row"><span class="rl">Ease of Use</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:92%"></div></div><span class="rv">4.6</span></div>
+          <div class="rating-row"><span class="rl">Content Tools</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:88%"></div></div><span class="rv">4.4</span></div>
+          <div class="rating-row"><span class="rl">Assessment Builder</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:96%"></div></div><span class="rv">4.8</span></div>
+          <div class="rating-row"><span class="rl">Student Tracking</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:90%"></div></div><span class="rv">4.5</span></div>
+          <div class="rating-row"><span class="rl">Support Quality</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:94%"></div></div><span class="rv">4.7</span></div>
+        </div>
+
+        <!-- Recent feedback history -->
+        <div class="glass-card fade-up-2">
+          <div class="section-heading">🕐 Your Previous Feedback</div>
+          <div class="fb-history-item">
+            <div class="fb-hist-icon">🐛</div>
+            <div>
+              <div class="fb-hist-title">Quiz timer not saving on edit</div>
+              <div class="fb-hist-meta">Bug Report · 2 days ago</div>
+              <span class="fb-hist-status planned">🛠 Fix Planned</span>
+            </div>
+          </div>
+          <div class="fb-history-item">
+            <div class="fb-hist-icon">✨</div>
+            <div>
+              <div class="fb-hist-title">Bulk enrolment via CSV upload</div>
+              <div class="fb-hist-meta">Feature Request · 1 week ago</div>
+              <span class="fb-hist-status reviewed">✅ Under Review</span>
+            </div>
+          </div>
+          <div class="fb-history-item">
+            <div class="fb-hist-icon">💬</div>
+            <div>
+              <div class="fb-hist-title">Dashboard is really well designed</div>
+              <div class="fb-hist-meta">General · 2 weeks ago</div>
+              <span class="fb-hist-status reviewed">✅ Reviewed</span>
+            </div>
+          </div>
+          <div class="fb-history-item">
+            <div class="fb-hist-icon">🐛</div>
+            <div>
+              <div class="fb-hist-title">Subject colour picker not rendering</div>
+              <div class="fb-hist-meta">Bug Report · 3 weeks ago</div>
+              <span class="fb-hist-status pending">⏳ Pending</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const starLabels = ['','😞 Poor','😐 Fair','🙂 Good','😊 Great','🤩 Excellent!'];
+  let currentRating = 0;
+  let currentType = 'general';
+
+  function rateStar(val) {
+    currentRating = val;
+    document.querySelectorAll('.star').forEach((s,i) => {
+      s.classList.toggle('active', i < val);
+    });
+    document.getElementById('starLabel').textContent = starLabels[val];
+  }
+
+  function selectTab(tab, type) {
+    document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentType = type;
+
+    const titles = { general:'💬 General Feedback', bug:'🐛 Bug Report', feature:'✨ Feature Request', compliment:'🌟 Leave a Compliment' };
+    const labels = { general:'Your Feedback', bug:'Describe the Bug', feature:'Describe Your Request', compliment:'What made your day?' };
+    const placeholders = {
+      general:'Tell us what\'s on your mind…',
+      bug:'What happened? What did you expect? Steps to reproduce…',
+      feature:'What would you like us to build? How would it help you?',
+      compliment:'Share a specific win or moment that stood out…'
+    };
+
+    document.getElementById('formTitle').textContent = titles[type];
+    document.getElementById('mainLabel').textContent = labels[type];
+    document.getElementById('feedbackText').placeholder = placeholders[type];
+    document.getElementById('ratingBlock').style.display = type === 'bug' ? 'none' : 'block';
+    document.getElementById('bugFields').style.display = type === 'bug' ? 'block' : 'none';
+    document.getElementById('featureVoteBlock').style.display = type === 'feature' ? 'block' : 'none';
+  }
+
+  function countChars() {
+    const val = document.getElementById('feedbackText').value.length;
+    const el = document.getElementById('charCount');
+    el.textContent = val + ' / 1000';
+    el.classList.toggle('warn', val > 900);
+  }
+
+  function submitFeedback() {
+    const text = document.getElementById('feedbackText').value.trim();
+    if (!text) { showToast('⚠️ Please write something before submitting.', 'error'); return; }
+    if (currentType !== 'bug' && currentRating === 0) { showToast('⚠️ Please select a star rating.', 'error'); return; }
+    document.getElementById('feedbackForm').style.display = 'none';
+    document.getElementById('successState').style.display = 'block';
+  }
+
+  function resetForm() {
+    document.getElementById('feedbackText').value = '';
+    document.getElementById('charCount').textContent = '0 / 1000';
+    currentRating = 0;
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+    document.getElementById('starLabel').textContent = 'Select a rating';
+  }
+
+  function resetAll() {
+    resetForm();
+    document.getElementById('successState').style.display = 'none';
+    document.getElementById('feedbackForm').style.display = 'block';
+  }
+
+  function toggleVote(itemId, btnId) {
+    const item = document.getElementById(itemId);
+    const btn = document.getElementById(btnId);
+    const countEl = btn.querySelector('span');
+    const isVoted = item.classList.toggle('voted');
+    btn.classList.toggle('voted', isVoted);
+    countEl.textContent = parseInt(countEl.textContent) + (isVoted ? 1 : -1);
+    showToast(isVoted ? '👍 Vote recorded!' : '↩️ Vote removed');
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>

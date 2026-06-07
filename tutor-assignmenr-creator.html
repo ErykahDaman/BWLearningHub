@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Assessment Creator</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:1400px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .creator-container { padding:2rem 2.5rem; max-width:1400px; margin:0 auto; display:grid; grid-template-columns:1fr 360px; gap:2rem; }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-label { display:block; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.45rem; }
+    .form-input, .form-select {
+      width:100%; padding:0.7rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus { border-color:var(--indigo); }
+    .form-input::placeholder { color:var(--muted); }
+    .form-select option { background:#0d1f4a; }
+
+    /* Question builder */
+    .question-card {
+      background:rgba(10,35,83,0.4);
+      border:1px solid var(--glass-border);
+      border-radius:14px; padding:1.25rem;
+      margin-bottom:1rem;
+      animation:fadeUp 0.35s ease both;
+    }
+    .question-card .q-header { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem; }
+    .q-num { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--indigo),var(--violet)); display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; flex-shrink:0; }
+    .q-title-input {
+      flex:1; padding:0.6rem 0.9rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:9px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:600; outline:none;
+    }
+    .q-title-input:focus { border-color:var(--indigo); }
+    .q-title-input::placeholder { color:var(--muted); font-weight:400; }
+
+    .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.75rem; }
+    .option-row { display:flex; align-items:center; gap:0.5rem; }
+    .option-letter { font-family:'Sora',sans-serif; font-size:0.75rem; font-weight:700; color:var(--muted); width:20px; flex-shrink:0; }
+    .option-input {
+      flex:1; padding:0.5rem 0.75rem;
+      background:rgba(10,35,83,0.4); border:1px solid var(--glass-border);
+      border-radius:8px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.85rem; outline:none;
+    }
+    .option-input:focus { border-color:var(--cyan); }
+    .option-input::placeholder { color:var(--muted); }
+
+    .answer-row { display:flex; align-items:center; gap:0.75rem; }
+    .answer-label { font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+    .answer-select {
+      padding:0.4rem 0.75rem;
+      background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3);
+      border-radius:8px; color:#34d399; font-family:'Nunito',sans-serif; font-size:0.85rem; font-weight:700; outline:none;
+    }
+    .answer-select option { background:#0d1f4a; color:var(--white); }
+
+    /* Quiz type toggle */
+    .type-toggle { display:flex; gap:0.5rem; margin-bottom:1.25rem; }
+    .type-btn {
+      flex:1; padding:0.7rem 0.5rem; border-radius:10px; border:1px solid var(--glass-border);
+      background:transparent; color:var(--muted); cursor:pointer; font-family:'Sora',sans-serif;
+      font-size:0.78rem; font-weight:700; text-align:center; transition:all 0.2s;
+    }
+    .type-btn:hover { color:var(--white); border-color:var(--indigo); }
+    .type-btn.active { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; border-color:transparent; }
+
+    /* Preview panel */
+    .preview-card {
+      background:rgba(91,88,235,0.08); border:1px solid rgba(91,88,235,0.2);
+      border-radius:12px; padding:1rem; margin-bottom:0.75rem;
+    }
+    .preview-card .pq-text { font-weight:700; font-size:0.88rem; margin-bottom:0.5rem; }
+    .preview-option { display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.6rem; border-radius:7px; font-size:0.82rem; color:var(--muted); }
+    .preview-option.correct { color:#34d399; font-weight:700; }
+    .preview-option .po-letter { font-weight:700; color:var(--indigo); width:16px; }
+
+    /* Published quizzes */
+    .quiz-item {
+      display:flex; align-items:center; gap:1rem;
+      padding:0.85rem 1rem; background:rgba(10,35,83,0.3);
+      border:1px solid var(--glass-border); border-radius:12px;
+      margin-bottom:0.6rem; transition:border-color 0.2s;
+    }
+    .quiz-item:hover { border-color:rgba(86,225,233,0.3); }
+    .qi-icon { font-size:1.5rem; }
+    .qi-info { flex:1; }
+    .qi-name { font-weight:700; font-size:0.88rem; }
+    .qi-meta { font-size:0.77rem; color:var(--muted); margin-top:0.1rem; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assessment-creator.html" class="active">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-manager.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-indigo" style="margin-bottom:0.75rem;">📝 Exam Engine Builder</div>
+    <h1>Assessment Creator</h1>
+    <p>Build quizzes, tests, and mock exams. Published assessments appear instantly on the student quiz portal.</p>
+  </div>
+
+  <div class="creator-container">
+
+    <!-- Left: Builder -->
+    <div>
+      <div class="glass-card fade-up-1" style="margin-bottom:1.5rem;">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">⚙️ Assessment Configuration</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">Assessment Title</label>
+            <input type="text" class="form-input" id="quizTitle" placeholder="e.g. Chemistry Quiz 3 – Bonding">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <select class="form-select" id="quizSubject">
+              <option value="">Select…</option>
+              <option>Chemistry</option>
+              <option>Physics</option>
+              <option>Mathematics</option>
+              <option>English Language</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Timer (minutes)</label>
+            <input type="number" class="form-input" id="quizTimer" placeholder="e.g. 30" min="1" max="180" value="20">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pass Mark (%)</label>
+            <input type="number" class="form-input" id="quizPassMark" placeholder="e.g. 60" min="0" max="100" value="60">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Assessment Type</label>
+          <div class="type-toggle">
+            <button class="type-btn active" onclick="setType('daily', this)">⚡ Daily Quiz</button>
+            <button class="type-btn" onclick="setType('weekly', this)">📆 Weekly Test</button>
+            <button class="type-btn" onclick="setType('mock', this)">🎓 Mock Exam</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card fade-up-2">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;">❓ Questions <span id="qCount" style="font-size:0.82rem;color:var(--muted);font-weight:600;">(0)</span></div>
+          <button class="btn-secondary" onclick="addQuestion()" style="font-size:0.82rem;padding:0.5rem 1rem;">+ Add Question</button>
+        </div>
+
+        <div id="questionList">
+          <div style="color:var(--muted);font-size:0.88rem;text-align:center;padding:2rem;">No questions yet. Click "+ Add Question" to start building.</div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;margin-top:1.25rem;">
+          <button class="btn-primary" onclick="publishAssessment()" style="flex:1;justify-content:center;">🚀 Publish Assessment</button>
+          <button class="btn-ghost" onclick="clearQuestions()">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Preview + published -->
+    <div class="fade-up-2">
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">👁️ Live Preview</div>
+        <div id="previewPanel">
+          <div style="color:var(--muted);font-size:0.85rem;">Questions will preview here as you build them.</div>
+        </div>
+        <div id="previewMeta" style="margin-top:0.75rem;font-size:0.8rem;color:var(--muted);border-top:1px solid var(--glass-border);padding-top:0.75rem;"></div>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;">📋 Published Assessments <span id="pubCount" style="font-size:0.8rem;color:var(--muted);font-weight:600;"></span></div>
+        <div id="publishedList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let questions = [];
+  let assessmentType = 'daily';
+
+  function setType(type, btn) {
+    assessmentType = type;
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function addQuestion() {
+    const idx = questions.length;
+    questions.push({ text:'', options:['','','',''], answer:'A' });
+    renderQuestions();
+    renderPreview();
+  }
+
+  function removeQuestion(idx) {
+    questions.splice(idx, 1);
+    renderQuestions();
+    renderPreview();
+  }
+
+  function renderQuestions() {
+    const el = document.getElementById('questionList');
+    document.getElementById('qCount').textContent = `(${questions.length})`;
+    if (questions.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;text-align:center;padding:2rem;">No questions yet. Click "+ Add Question" to start building.</div>';
+      return;
+    }
+    el.innerHTML = questions.map((q, i) => `
+      <div class="question-card" style="animation-delay:${i*0.04}s">
+        <div class="q-header">
+          <div class="q-num">${i+1}</div>
+          <input class="q-title-input" id="qtxt_${i}" value="${q.text}" placeholder="Type your question here…" oninput="questions[${i}].text=this.value;renderPreview()">
+          <button onclick="removeQuestion(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;" title="Remove">✕</button>
+        </div>
+        <div class="options-grid">
+          ${['A','B','C','D'].map((l, oi) => `
+            <div class="option-row">
+              <span class="option-letter">${l}.</span>
+              <input class="option-input" id="opt_${i}_${oi}" value="${q.options[oi]}" placeholder="Option ${l}…" oninput="questions[${i}].options[${oi}]=this.value;renderPreview()">
+            </div>
+          `).join('')}
+        </div>
+        <div class="answer-row">
+          <span class="answer-label">✅ Correct Answer:</span>
+          <select class="answer-select" id="ans_${i}" onchange="questions[${i}].answer=this.value;renderPreview()">
+            ${['A','B','C','D'].map(l => `<option ${q.answer===l?'selected':''}>${l}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderPreview() {
+    const el = document.getElementById('previewPanel');
+    const meta = document.getElementById('previewMeta');
+    const title = document.getElementById('quizTitle').value || 'Untitled Assessment';
+    const timer = document.getElementById('quizTimer').value || '—';
+    const pass = document.getElementById('quizPassMark').value || '—';
+
+    if (questions.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">Questions will preview here as you build them.</div>';
+      meta.innerHTML = '';
+      return;
+    }
+    el.innerHTML = questions.slice(0,3).map((q, i) => `
+      <div class="preview-card">
+        <div class="pq-text">Q${i+1}. ${q.text || 'Question text…'}</div>
+        ${['A','B','C','D'].map((l, oi) => `
+          <div class="preview-option ${q.answer===l?'correct':''}">
+            <span class="po-letter">${l}.</span>
+            ${q.options[oi] || `Option ${l}…`}
+            ${q.answer===l?'<span style="margin-left:auto;font-size:0.75rem;">✅ Answer</span>':''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('') + (questions.length > 3 ? `<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:0.5rem;">+${questions.length-3} more questions…</div>` : '');
+    meta.innerHTML = `<strong>${title}</strong> · ${questions.length} Qs · ${timer} min · Pass: ${pass}%`;
+  }
+
+  function clearQuestions() {
+    if (questions.length === 0) return;
+    if (confirm('Clear all questions?')) { questions = []; renderQuestions(); renderPreview(); }
+  }
+
+  function publishAssessment() {
+    const title = document.getElementById('quizTitle').value.trim();
+    const subject = document.getElementById('quizSubject').value;
+    const timer = parseInt(document.getElementById('quizTimer').value) || 20;
+    const passMark = parseInt(document.getElementById('quizPassMark').value) || 60;
+
+    if (!title || !subject) { showToast('⚠️ Please enter a title and select a subject.', 'error'); return; }
+    if (questions.length === 0) { showToast('⚠️ Add at least one question before publishing.', 'error'); return; }
+
+    const assessments = JSON.parse(localStorage.getItem('bwlh_assessments') || '[]');
+    const assessment = {
+      id: Date.now(), title, subject, timer, passMark,
+      type: assessmentType, questions,
+      publishedAt: new Date().toISOString()
+    };
+    assessments.push(assessment);
+    localStorage.setItem('bwlh_assessments', JSON.stringify(assessments));
+
+    // Notify student portal
+    localStorage.setItem(`quiz_${subject.toLowerCase().replace(/\s+/g,'_')}_new`, JSON.stringify(assessment));
+
+    logActivity({ type:'quiz', icon:'📝', text:`Assessment published: <strong>${title}</strong>`, sub:`${subject} · ${questions.length} questions · ${timer} min`, time:'Just now' });
+    showToast(`🚀 "${title}" is now live on the student quiz portal!`);
+    loadPublished();
+
+    // Reset
+    document.getElementById('quizTitle').value = '';
+    document.getElementById('quizSubject').value = '';
+    questions = [];
+    renderQuestions();
+    renderPreview();
+  }
+
+  function loadPublished() {
+    const assessments = JSON.parse(localStorage.getItem('bwlh_assessments') || '[]');
+    const el = document.getElementById('publishedList');
+    document.getElementById('pubCount').textContent = `(${assessments.length})`;
+    const icons = { daily:'⚡', weekly:'📆', mock:'🎓' };
+
+    if (assessments.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No published assessments yet.</div>';
+      return;
+    }
+    el.innerHTML = assessments.reverse().map(a => `
+      <div class="quiz-item">
+        <div class="qi-icon">${icons[a.type] || '📝'}</div>
+        <div class="qi-info">
+          <div class="qi-name">${a.title}</div>
+          <div class="qi-meta">${a.subject} · ${a.questions.length} Qs · ${a.timer} min · Pass: ${a.passMark}%</div>
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <span class="badge badge-success">Live</span>
+          <button class="btn-ghost" onclick="deleteAssessment(${a.id})" style="font-size:0.75rem;padding:0.25rem 0.6rem;">Del</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteAssessment(id) {
+    const assessments = JSON.parse(localStorage.getItem('bwlh_assessments') || '[]');
+    localStorage.setItem('bwlh_assessments', JSON.stringify(assessments.filter(a => a.id !== id)));
+    showToast('Assessment removed.');
+    loadPublished();
+  }
+
+  function logActivity(entry) {
+    const log = JSON.parse(localStorage.getItem('bwlh_activityLog') || '[]');
+    log.unshift(entry);
+    localStorage.setItem('bwlh_activityLog', JSON.stringify(log.slice(0, 20)));
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  loadPublished();
+</script>
+</body>
+</html>

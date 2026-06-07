@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Tutor Profile</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:900px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .profile-container { padding:2rem 2.5rem; max-width:900px; margin:0 auto; display:grid; grid-template-columns:280px 1fr; gap:2rem; }
+
+    .avatar-card { text-align:center; }
+    .big-avatar {
+      width:100px; height:100px; border-radius:50%;
+      background:linear-gradient(135deg,var(--indigo),var(--violet));
+      display:flex; align-items:center; justify-content:center;
+      font-size:2rem; font-weight:700; color:white;
+      margin:0 auto 1rem; border:3px solid var(--glass-border);
+      box-shadow:0 0 30px rgba(91,88,235,0.4);
+    }
+    .avatar-name { font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:700; }
+    .avatar-role { font-size:0.82rem; color:var(--muted); margin-top:0.25rem; }
+
+    .stat-strip { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1.25rem; }
+    .mini-stat-p { background:rgba(10,35,83,0.4); border:1px solid var(--glass-border); border-radius:10px; padding:0.75rem; text-align:center; }
+    .mini-stat-p .mv { font-family:'Sora',sans-serif; font-size:1.2rem; font-weight:800; color:var(--cyan); }
+    .mini-stat-p .ml { font-size:0.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-label { display:block; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.45rem; }
+    .form-input, .form-select, .form-textarea {
+      width:100%; padding:0.7rem 1rem;
+      background:rgba(10,35,83,0.5); border:1px solid var(--glass-border);
+      border-radius:10px; color:var(--white);
+      font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--indigo); }
+    .form-input::placeholder, .form-textarea::placeholder { color:var(--muted); }
+    .form-select option { background:#0d1f4a; }
+    .form-textarea { resize:vertical; min-height:80px; }
+
+    .section-divider { border:none; border-top:1px solid var(--glass-border); margin:1.5rem 0; }
+    .section-heading { font-family:'Sora',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:1rem; color:var(--white); }
+
+    .credential-chip {
+      display:inline-flex; align-items:center; gap:0.4rem;
+      padding:0.3rem 0.8rem; border-radius:99px;
+      font-size:0.78rem; font-weight:700;
+      background:rgba(91,88,235,0.15); border:1px solid rgba(91,88,235,0.35); color:#a5a3ff;
+      margin:0.2rem;
+    }
+
+    .notification-toggle { display:flex; align-items:center; justify-content:space-between; padding:0.75rem 0; border-bottom:1px solid rgba(136,153,187,0.1); }
+    .notification-toggle:last-child { border-bottom:none; }
+    .toggle-label { font-size:0.88rem; font-weight:600; }
+    .toggle-sub { font-size:0.78rem; color:var(--muted); margin-top:0.1rem; }
+    .toggle-switch { position:relative; width:42px; height:24px; flex-shrink:0; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider {
+      position:absolute; inset:0; border-radius:99px;
+      background:rgba(136,153,187,0.2); cursor:pointer; transition:background 0.2s;
+    }
+    .toggle-slider::before {
+      content:''; position:absolute; top:3px; left:3px;
+      width:18px; height:18px; border-radius:50%;
+      background:var(--muted); transition:transform 0.2s, background 0.2s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background:rgba(86,225,233,0.3); }
+    .toggle-switch input:checked + .toggle-slider::before { transform:translateX(18px); background:var(--cyan); }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assessment-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-monitor.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name" id="navName">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">👤 Account Settings</div>
+    <h1>Tutor Profile</h1>
+    <p>Manage your identity, credentials, and notification preferences.</p>
+  </div>
+
+  <div class="profile-container">
+
+    <!-- Left: Avatar card -->
+    <div class="fade-up-1">
+      <div class="glass-card avatar-card" style="margin-bottom:1.5rem;">
+        <div class="big-avatar" id="bigAvatar">TK</div>
+        <div class="avatar-name" id="displayName">Mr. Thabo K.</div>
+        <div class="avatar-role">Certified Tutor · OmniLearn Partner</div>
+        <div style="margin-top:0.75rem;">
+          <span class="badge badge-success">● Active</span>
+        </div>
+        <div class="stat-strip">
+          <div class="mini-stat-p"><div class="mv">4</div><div class="ml">Subjects</div></div>
+          <div class="mini-stat-p"><div class="mv">28</div><div class="ml">Students</div></div>
+          <div class="mini-stat-p"><div class="mv">12</div><div class="ml">Quizzes</div></div>
+          <div class="mini-stat-p"><div class="mv">3yr</div><div class="ml">Experience</div></div>
+        </div>
+        <div style="margin-top:1.25rem;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:0.5rem;">Teaching Credentials</div>
+          <span class="credential-chip">🎓 B.Ed Science</span>
+          <span class="credential-chip">📜 Cambridge Certified</span>
+          <span class="credential-chip">🔬 BGCSE Examiner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Forms -->
+    <div class="fade-up-2">
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div class="section-heading">👤 Personal Information</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" id="firstName" value="Thabo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Surname / Title</label>
+            <input type="text" class="form-input" id="lastName" value="Kgomotso">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input type="text" class="form-input" id="displayNameInput" value="Mr. Thabo K." oninput="livePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Professional Email</label>
+            <input type="email" class="form-input" id="email" value="t.kgomotso@bwlearninghub.co.bw">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone (optional)</label>
+            <input type="text" class="form-input" id="phone" placeholder="+267 7X XXX XXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-input" id="location" value="Gaborone, Botswana">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Professional Bio</label>
+          <textarea class="form-textarea" id="bio">Cambridge-certified science tutor with 3 years of IGCSE and BGCSE teaching experience. Specialist in Chemistry, Physics, and Mathematics. Passionate about making complex concepts accessible through structured, engaging lessons.</textarea>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()" style="margin-top:0.5rem;">💾 Save Profile</button>
+      </div>
+
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div class="section-heading">🔒 Security & Password</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input type="password" class="form-input" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" class="form-input" id="newPass" placeholder="New password…" oninput="checkPassStrength()">
+          </div>
+        </div>
+        <div id="passStrength" style="font-size:0.8rem;font-weight:700;margin-bottom:1rem;"></div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input type="password" class="form-input" placeholder="Confirm…">
+        </div>
+        <button class="btn-secondary" onclick="showToast('🔒 Password updated securely.')">Update Password</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-heading">🔔 Notification Preferences</div>
+        <div class="notification-toggle">
+          <div><div class="toggle-label">Student Quiz Submissions</div><div class="toggle-sub">Notified when a student completes an assessment</div></div>
+          <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="notification-toggle">
+          <div><div class="toggle-label">Help Desk Tickets</div><div class="toggle-sub">Alert when a student submits a support request</div></div>
+          <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="notification-toggle">
+          <div><div class="toggle-label">Parent Communications</div><div class="toggle-sub">Receive parent messages via dashboard</div></div>
+          <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="notification-toggle">
+          <div><div class="toggle-label">At-Risk Student Alerts</div><div class="toggle-sub">Auto-flag students falling below 50% average</div></div>
+          <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="notification-toggle">
+          <div><div class="toggle-label">Weekly Performance Report</div><div class="toggle-sub">Receive a cohort summary every Monday</div></div>
+          <label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <button class="btn-primary" onclick="showToast('🔔 Notification preferences saved.')" style="margin-top:1rem;">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function livePreview() {
+    const name = document.getElementById('displayNameInput').value || 'Mr. Thabo K.';
+    document.getElementById('displayName').textContent = name;
+    document.getElementById('navName').textContent = name;
+    const initials = name.split(' ').map(w => w[0]).filter(Boolean).join('').toUpperCase().slice(0,2);
+    document.getElementById('bigAvatar').textContent = initials;
+    document.getElementById('navAvatar').textContent = initials;
+  }
+
+  function saveProfile() {
+    const name = document.getElementById('displayNameInput').value.trim();
+    if (!name) { showToast('⚠️ Display name cannot be empty.', 'error'); return; }
+    localStorage.setItem('tutorName', name);
+    localStorage.setItem('tutorEmail', document.getElementById('email').value);
+    localStorage.setItem('tutorBio', document.getElementById('bio').value);
+    showToast('✅ Profile saved! Changes are reflected across all tutor pages.');
+  }
+
+  function checkPassStrength() {
+    const val = document.getElementById('newPass').value;
+    const el = document.getElementById('passStrength');
+    if (!val) { el.textContent = ''; return; }
+    if (val.length < 6) { el.textContent = '🔴 Too short'; el.style.color = '#f87171'; }
+    else if (val.length < 10) { el.textContent = '🟡 Moderate strength'; el.style.color = '#fbbf24'; }
+    else { el.textContent = '🟢 Strong password'; el.style.color = '#34d399'; }
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Load saved profile
+  const savedName = localStorage.getItem('tutorName');
+  if (savedName) {
+    document.getElementById('displayNameInput').value = savedName;
+    document.getElementById('displayName').textContent = savedName;
+    document.getElementById('navName').textContent = savedName;
+  }
+</script>
+</body>
+</html>

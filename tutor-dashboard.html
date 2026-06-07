@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Tutor Dashboard</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding: 2.5rem 2.5rem 0; max-width: 1400px; margin: 0 auto; }
+    .page-header h1 { font-family: 'Sora', sans-serif; font-size: 1.7rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .page-header p { color: var(--muted); font-size: 0.95rem; }
+    .dash-container { padding: 2rem 2.5rem; max-width: 1400px; margin: 0 auto; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .metric-card:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(10,35,83,0.6); }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      opacity: 0.15;
+    }
+    .metric-card.cyan::before { background: var(--cyan); }
+    .metric-card.violet::before { background: var(--violet); }
+    .metric-card.indigo::before { background: var(--indigo); }
+    .metric-card.green::before { background: #34d399; }
+    .metric-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+    .metric-value { font-family: 'Sora', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--white); line-height: 1; }
+    .metric-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 0.3rem; }
+    .metric-delta { font-size: 0.78rem; color: #34d399; font-weight: 700; margin-top: 0.4rem; }
+
+    .dash-grid { display: grid; grid-template-columns: 1fr 380px; gap: 1.5rem; }
+
+    /* Activity Feed */
+    .activity-feed { display: flex; flex-direction: column; gap: 0; }
+    .activity-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(136,153,187,0.1);
+      animation: fadeUp 0.4s ease both;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem;
+    }
+    .activity-dot.quiz    { background: rgba(86,225,233,0.15); border: 1px solid rgba(86,225,233,0.3); }
+    .activity-dot.enroll  { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); }
+    .activity-dot.ticket  { background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); }
+    .activity-dot.upload  { background: rgba(187,99,255,0.15); border: 1px solid rgba(187,99,255,0.3); }
+    .activity-text { flex: 1; }
+    .activity-text strong { font-weight: 700; color: var(--white); font-size: 0.9rem; }
+    .activity-text p { font-size: 0.83rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.5; }
+    .activity-time { font-size: 0.75rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+    /* Quick actions */
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .quick-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      padding: 1.1rem 0.75rem;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .quick-btn .qicon { font-size: 1.5rem; }
+    .quick-btn:hover { background: rgba(91,88,235,0.15); color: var(--cyan); border-color: rgba(86,225,233,0.3); transform: translateY(-2px); }
+
+    /* Upcoming sessions */
+    .session-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(136,153,187,0.1);
+    }
+    .session-item:last-child { border-bottom: none; }
+    .session-time-block { text-align: center; min-width: 48px; }
+    .session-time-block .s-day { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .session-time-block .s-date { font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--cyan); }
+    .session-info { flex: 1; }
+    .session-info .s-name { font-weight: 700; font-size: 0.88rem; }
+    .session-info .s-meta { font-size: 0.78rem; color: var(--muted); }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .section-title .count-badge { background: rgba(86,225,233,0.15); color: var(--cyan); border: 1px solid rgba(86,225,233,0.3); border-radius: 99px; font-size: 0.72rem; padding: 0.15rem 0.6rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assessment-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-monitor.html">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">🎓 Tutor Portal · OmniLearn Partner</div>
+    <h1>Command Center</h1>
+    <p>Welcome back, Mr. Thabo. Here's what's happening across your cohort today.</p>
+  </div>
+
+  <div class="dash-container">
+
+    <!-- Metrics -->
+    <div class="metrics-grid fade-up-1">
+      <div class="metric-card cyan">
+        <div class="metric-icon">📚</div>
+        <div class="metric-value" id="metSubjects">4</div>
+        <div class="metric-label">Managed Subjects</div>
+        <div class="metric-delta">↑ 1 this month</div>
+      </div>
+      <div class="metric-card violet">
+        <div class="metric-icon">👥</div>
+        <div class="metric-value" id="metStudents">28</div>
+        <div class="metric-label">Enrolled Students</div>
+        <div class="metric-delta">↑ 3 new this week</div>
+      </div>
+      <div class="metric-card indigo">
+        <div class="metric-icon">📝</div>
+        <div class="metric-value" id="metQuizzes">12</div>
+        <div class="metric-label">Active Assessments</div>
+        <div class="metric-delta">2 pending review</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-icon">🎫</div>
+        <div class="metric-value" id="metTickets">2</div>
+        <div class="metric-label">Help Tickets Open</div>
+        <div class="metric-delta" style="color:#fbbf24;">Needs attention</div>
+      </div>
+    </div>
+
+    <div class="dash-grid fade-up-2">
+
+      <!-- Left: Activity + Roster quick view -->
+      <div>
+        <div class="glass-card" style="margin-bottom:1.5rem;">
+          <div class="section-title">📡 Live Activity Feed <span class="count-badge" id="activityCount">0</span></div>
+          <div class="activity-feed" id="activityFeed">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-title">📊 Recent Quiz Scores</div>
+          <table>
+            <thead><tr><th>Student</th><th>Subject</th><th>Quiz</th><th>Score</th><th>Status</th></tr></thead>
+            <tbody id="quizTable">
+              <tr><td>Sarah Smith</td><td>Chemistry</td><td>Quiz 1 – Atomic Structure</td><td><span style="color:var(--cyan);font-weight:700;">74%</span></td><td><span class="badge badge-success">Passed</span></td></tr>
+              <tr><td>Thabo Molefe</td><td>Physics</td><td>Quiz 2 – Forces</td><td><span style="color:#fbbf24;font-weight:700;">58%</span></td><td><span class="badge badge-indigo">Review</span></td></tr>
+              <tr><td>Keabetswe M.</td><td>Mathematics</td><td>Quiz 1 – Algebra</td><td><span style="color:#34d399;font-weight:700;">91%</span></td><td><span class="badge badge-success">Excellent</span></td></tr>
+              <tr><td>Neo Dithebe</td><td>Chemistry</td><td>Quiz 2 – Bonding</td><td><span style="color:#f87171;font-weight:700;">42%</span></td><td><span class="badge" style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.3);">At Risk</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+        <div class="section-title fade-up-2" style="margin-bottom:0.75rem;">⚡ Quick Actions</div>
+        <div class="quick-actions fade-up-2">
+          <a href="tutor-subject-builder.html" class="quick-btn"><span class="qicon">🏗️</span>Build Subject</a>
+          <a href="tutor-assessment-creator.html" class="quick-btn"><span class="qicon">📝</span>New Quiz</a>
+          <a href="tutor-enrollment-manager.html" class="quick-btn"><span class="qicon">🔑</span>Enrol Student</a>
+          <a href="tutor-content-manager.html" class="quick-btn"><span class="qicon">📤</span>Upload Notes</a>
+          <a href="tutor-student-monitor.html" class="quick-btn"><span class="qicon">📈</span>View Analytics</a>
+          <a href="tutor-help.html" class="quick-btn"><span class="qicon">🎫</span>Help Desk <span id="ticketBadge" style="display:none;background:#f87171;color:white;border-radius:99px;padding:0.1rem 0.4rem;font-size:0.7rem;">2</span></a>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:1.5rem;">
+          <div class="section-title">📅 Upcoming Sessions</div>
+          <div class="session-item">
+            <div class="session-time-block"><div class="s-day">Mon</div><div class="s-date">16</div></div>
+            <div class="session-info"><div class="s-name">IGCSE Chemistry – Acids & Bases</div><div class="s-meta">09:00–11:00 · Sarah, Neo, Kagiso</div></div>
+          </div>
+          <div class="session-item">
+            <div class="session-time-block"><div class="s-day">Wed</div><div class="s-date">18</div></div>
+            <div class="session-info"><div class="s-name">IGCSE Physics – Waves Revision</div><div class="s-meta">14:00–16:00 · Thabo, Lesedi</div></div>
+          </div>
+          <div class="session-item">
+            <div class="session-time-block"><div class="s-day">Fri</div><div class="s-date">20</div></div>
+            <div class="session-info"><div class="s-name">Mock Exam – Mathematics 0580</div><div class="s-meta">08:00–10:30 · All Form 4 Students</div></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-title">🔔 Notifications</div>
+          <div id="notifList">
+            <div style="font-size:0.85rem;color:var(--muted);padding:0.5rem 0;">Loading notifications…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Activity Feed ──
+  const ACTIVITY_KEY = 'bwlh_activityLog';
+
+  const defaultActivities = [
+    { type:'quiz',   icon:'❓', text:'<strong>Sarah Smith</strong> completed <strong>Chemistry Quiz 1</strong>', sub:'Score: 74% · Passed', time:'5 min ago' },
+    { type:'enroll', icon:'✅', text:'<strong>Neo Dithebe</strong> was enrolled in <strong>Chemistry</strong>', sub:'Access granted by Tutor Portal', time:'1 hr ago' },
+    { type:'ticket', icon:'🎫', text:'<strong>Thabo Molefe</strong> submitted a help request', sub:'"I don\'t understand the refraction topic"', time:'2 hr ago' },
+    { type:'upload', icon:'📄', text:'Notes uploaded for <strong>Physics – Waves</strong>', sub:'Resource: Waves_Revision_Notes.pdf', time:'Yesterday' },
+    { type:'quiz',   icon:'❓', text:'<strong>Keabetswe M.</strong> completed <strong>Mathematics Quiz 1</strong>', sub:'Score: 91% · Excellent', time:'Yesterday' },
+  ];
+
+  function loadActivities() {
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]'); } catch(e){}
+    const all = [...stored, ...defaultActivities];
+    const feed = document.getElementById('activityFeed');
+    document.getElementById('activityCount').textContent = all.length;
+    feed.innerHTML = all.map((a,i) => `
+      <div class="activity-item" style="animation-delay:${i*0.07}s">
+        <div class="activity-dot ${a.type}">${a.icon}</div>
+        <div class="activity-text">
+          <strong>${a.text.replace(/<[^>]+>/g, m => m)}</strong>
+          <p>${a.sub}</p>
+        </div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    `).join('');
+  }
+
+  function loadNotifications() {
+    const notifList = document.getElementById('notifList');
+    const bug = localStorage.getItem('latestBugReport');
+    const parentMsg = localStorage.getItem('parentMessageToTutor');
+    let html = '';
+    if (bug) html += `<div style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:10px;padding:0.8rem 1rem;margin-bottom:0.5rem;font-size:0.84rem;"><strong style="color:#f87171;">🐛 Bug Report</strong><p style="color:var(--muted);margin-top:0.25rem;">${bug}</p></div>`;
+    if (parentMsg) html += `<div style="background:rgba(91,88,235,0.1);border:1px solid rgba(91,88,235,0.3);border-radius:10px;padding:0.8rem 1rem;margin-bottom:0.5rem;font-size:0.84rem;"><strong style="color:#a5a3ff;">👨‍👩‍👧 Parent Message</strong><p style="color:var(--muted);margin-top:0.25rem;">${parentMsg}</p></div>`;
+    if (!html) html = `<div style="font-size:0.85rem;color:var(--muted);padding:0.5rem 0;">No new notifications.</div>`;
+    notifList.innerHTML = html;
+  }
+
+  // Dynamic metrics from localStorage
+  function syncMetrics() {
+    const enrolled = localStorage.getItem('sarahMathEnrolled') === 'true';
+    const students = parseInt(localStorage.getItem('bwlh_studentCount') || '28') + (enrolled ? 1 : 0);
+    document.getElementById('metStudents').textContent = students;
+    const tickets = localStorage.getItem('latestBugReport') ? 3 : 2;
+    document.getElementById('metTickets').textContent = tickets;
+    if (tickets > 2) {
+      document.getElementById('ticketBadge').style.display = 'inline';
+      document.getElementById('ticketBadge').textContent = tickets;
+    }
+    // Subjects from builder
+    try {
+      const subs = JSON.parse(localStorage.getItem('bwlh_subjects') || '[]');
+      if (subs.length > 0) document.getElementById('metSubjects').textContent = 4 + subs.length;
+    } catch(e){}
+  }
+
+  loadActivities();
+  loadNotifications();
+  syncMetrics();
+
+  // Live re-sync every 5 seconds
+  setInterval(() => { loadActivities(); loadNotifications(); syncMetrics(); }, 5000);
+</script>
+</body>
+</html>

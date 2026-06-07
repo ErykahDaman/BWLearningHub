@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Parent Help</title>
+  <link rel="stylesheet" href="omnilearn.css">
+  <style>
+    .help-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+    .help-search-bar { display:flex; align-items:center; gap:10px; background:rgba(10,13,46,0.8); border:1px solid var(--card-border); border-radius:var(--radius-md); padding:12px 18px; margin-bottom:24px; transition:border-color 0.2s; }
+    .help-search-bar:focus-within { border-color:var(--aurora-purple); box-shadow:0 0 0 3px rgba(108,92,231,0.12); }
+    .help-search-bar input { flex:1; background:none; border:none; outline:none; color:var(--white); font-family:'Outfit',sans-serif; font-size:14px; }
+    .help-search-bar input::placeholder { color:var(--text-muted); }
+    .cat-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+    .cat-chip { padding:5px 14px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid var(--card-border); background:transparent; color:var(--text-muted); font-family:'Outfit',sans-serif; transition:all 0.2s; }
+    .cat-chip.active { background:rgba(108,92,231,0.2); color:#a29bfe; border-color:rgba(108,92,231,0.4); }
+    .accordion-item { border:1px solid var(--card-border); border-radius:var(--radius-sm); margin-bottom:8px; overflow:hidden; transition:border-color 0.2s; }
+    .accordion-item:hover { border-color:rgba(108,92,231,0.3); }
+    .accordion-item.open { border-color:rgba(108,92,231,0.4); }
+    .accordion-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; cursor:pointer; background:var(--card-bg); font-size:14px; font-weight:500; color:var(--silver); transition:background 0.2s, color 0.2s; }
+    .accordion-header:hover { background:rgba(108,92,231,0.1); color:var(--white); }
+    .accordion-item.open .accordion-header { color:var(--white); }
+    .accordion-arrow { color:var(--text-muted); transition:transform 0.3s; font-size:12px; flex-shrink:0; margin-left:12px; }
+    .accordion-item.open .accordion-arrow { transform:rotate(180deg); color:var(--gold); }
+    .accordion-body { max-height:0; overflow:hidden; transition:max-height 0.35s ease, padding 0.3s; font-size:13.5px; color:var(--text-muted); line-height:1.75; background:rgba(10,13,46,0.4); }
+    .accordion-item.open .accordion-body { max-height:500px; padding:14px 18px; }
+    .section-label { font-size:10px; text-transform:uppercase; letter-spacing:2px; color:var(--text-muted); margin-bottom:14px; margin-top:28px; padding-bottom:8px; border-bottom:1px solid var(--card-border); font-weight:500; }
+    .section-label:first-child { margin-top:0; }
+    .message-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--radius-md); padding:20px; margin-bottom:20px; position:relative; overflow:hidden; }
+    .message-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, rgba(240,196,64,0.3), transparent); }
+    .message-card-title { font-family:'Cinzel', serif; font-size:13px; color:var(--gold); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .sent-item { background:rgba(10,13,46,0.5); border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; font-size:13px; color:var(--silver); line-height:1.55; }
+    .sent-meta { font-size:10px; color:var(--text-muted); margin-top:6px; }
+    .resource-link { display:flex; align-items:center; gap:12px; padding:11px 14px; background:rgba(10,13,46,0.4); border:1px solid var(--card-border); border-radius:var(--radius-sm); margin-bottom:8px; text-decoration:none; color:var(--silver); font-size:13.5px; transition:border-color 0.2s, color 0.2s; cursor:pointer; }
+    .resource-link:hover { border-color:rgba(108,92,231,0.3); color:var(--white); }
+    .resource-icon { font-size:1.1rem; width:26px; text-align:center; }
+    .contact-opt { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(108,92,231,0.1); cursor:pointer; }
+    .contact-opt:last-child { border-bottom:none; }
+    .contact-opt:hover .contact-opt-title { color:var(--aurora-teal); }
+    .contact-opt-icon { font-size:1.3rem; width:30px; text-align:center; }
+    .contact-opt-title { font-size:13.5px; font-weight:500; margin-bottom:2px; }
+    .contact-opt-desc { font-size:11px; color:var(--text-muted); }
+    @media (max-width: 900px) { .help-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="nebula-orb nebula-orb-1"></div>
+<div class="nebula-orb nebula-orb-2"></div>
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+
+    <nav class="nav-bar">
+    <a href="parent-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/>
+        <ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/>
+        <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="parent-dashboard.html" class="active">Dashboard</a></li>
+      
+
+      <li><a href="student-hellp.html">Help</a></li>
+      
+      <li><a href="student-profile.html">Profile</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar">SS</div>
+      <span class="nav-name">Sarah Smith</span>
+    </div>
+  </nav>
+<div class="page-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Help & Support</h1><div class="subtitle">FAQs, guides, and a direct line to your child's tutor.</div></div>
+      <div class="topbar-actions"><span class="badge badge-green">● All Systems Operational</span></div>
+    </div>
+
+    <div class="help-search-bar">
+      <span style="color:var(--text-muted)">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search help topics… e.g. 'progress report', 'link student'">
+    </div>
+
+    <div class="help-grid">
+      <div>
+        <div class="section-label">Frequently Asked Questions</div>
+        <div class="cat-chips">
+          <button class="cat-chip active" data-cat="all">All</button>
+          <button class="cat-chip" data-cat="progress">Progress</button>
+          <button class="cat-chip" data-cat="linking">Linking</button>
+          <button class="cat-chip" data-cat="account">Account</button>
+          <button class="cat-chip" data-cat="academic">Academic</button>
+        </div>
+
+        <div id="faqList">
+          <div class="accordion-item" data-cat="progress">
+            <div class="accordion-header"><span>How often are progress reports updated?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">Your child's progress data updates in real time — the moment a unit is completed or a quiz is submitted, your dashboard reflects it. A compiled weekly summary is emailed every Monday at 7:00 AM if you have that notification enabled.</div>
+          </div>
+          <div class="accordion-item" data-cat="progress">
+            <div class="accordion-header"><span>What do I do if my child's score falls below 50%?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">A score below 50% triggers a low-score alert notification (if enabled). Your dashboard will flag the specific topic under <strong>Interventions</strong>. You can send a message to the tutor directly from the Help page requesting additional support.</div>
+          </div>
+          <div class="accordion-item" data-cat="progress">
+            <div class="accordion-header"><span>What does the "weak topic" flag mean?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">The system identifies topics where your child has scored below 60% across multiple attempts. These are surfaced on your <strong>Interventions</strong> page so you and the tutor can prioritise revision before exams.</div>
+          </div>
+          <div class="accordion-item" data-cat="linking">
+            <div class="accordion-header"><span>How do I link my child's account?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">Go to <strong>Link Student</strong> in the sidebar. Ask your child to find their Student Token on their Profile page (format: OMNI-XXXX-X). Enter the token in the link form and click Connect. The link is instant.</div>
+          </div>
+          <div class="accordion-item" data-cat="linking">
+            <div class="accordion-header"><span>Can I link more than one child?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">Yes — up to 3 students can be linked to one parent account. Each student will appear as a separate profile on your dashboard with their own analytics tab.</div>
+          </div>
+          <div class="accordion-item" data-cat="account">
+            <div class="accordion-header"><span>How do I reset my password?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">Click <strong>Forgot Password</strong> on the login page and enter your registered email. A secure reset link will be sent within 2 minutes. You can also change your password from the Profile page while logged in.</div>
+          </div>
+          <div class="accordion-item" data-cat="academic">
+            <div class="accordion-header"><span>Which syllabus does BWLearningHub follow?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">The platform covers <strong>Cambridge IGCSE</strong> (Forms 3–4) and <strong>BGCSE</strong> (Forms 4–5) syllabuses, aligned to Cambridge International Education (CIE) and Botswana Examinations Council (BEC) specifications.</div>
+          </div>
+          <div class="accordion-item" data-cat="academic">
+            <div class="accordion-header"><span>How do I request enrolment in an additional subject?</span><span class="accordion-arrow">▾</span></div>
+            <div class="accordion-body">Send a message to the tutor through this Help page. Subject enrolment is managed by the tutor — they will unlock the subject on the student's account and you will receive a notification once it's done.</div>
+          </div>
+        </div>
+
+        <div class="section-label">Quick Resources</div>
+        <a class="resource-link" href="parent-dashboard.html"><span class="resource-icon">📊</span> View Sarah's Dashboard</a>
+        <a class="resource-link" href="parent-interventions.html"><span class="resource-icon">⚠️</span> Weak Topic Interventions</a>
+        <a class="resource-link" href="parent-link.html"><span class="resource-icon">🔗</span> Link a Student Account</a>
+      </div>
+
+      <div>
+        <div class="message-card">
+          <div class="message-card-title">✉️ Message Your Tutor</div>
+          <div class="form-group">
+            <label class="form-label">Regarding</label>
+            <select class="form-select" id="msgSubject">
+              <option>Sarah's overall progress</option>
+              <option>Quiz performance concerns</option>
+              <option>Subject enrolment request</option>
+              <option>Scheduling a review session</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Message</label>
+            <textarea class="form-textarea" id="msgText" placeholder="e.g. Sarah is struggling with Mole Calculations. Could we arrange some extra practice sessions?"></textarea>
+          </div>
+          <button class="btn btn-gold w-full" id="sendMsgBtn" style="width:100%;justify-content:center;">📨 Send to Tutor</button>
+        </div>
+
+        <div id="sentLog" style="display:none;">
+          <div class="section-label" style="margin-top:0;">Sent Messages</div>
+          <div id="sentItems"></div>
+        </div>
+
+        <div class="message-card" style="margin-top:16px;">
+          <div class="message-card-title">📞 Other Ways to Reach Us</div>
+          <div class="contact-opt"><div class="contact-opt-icon">📧</div><div><div class="contact-opt-title">Email Support</div><div class="contact-opt-desc">parents@bwlearninghub.co.bw</div></div></div>
+          <div class="contact-opt"><div class="contact-opt-icon">📞</div><div><div class="contact-opt-title">Phone Support</div><div class="contact-opt-desc">+267 395 0000 · Mon–Fri 8am–5pm</div></div></div>
+          <div class="contact-opt"><div class="contact-opt-icon">💬</div><div><div class="contact-opt-title">WhatsApp Line</div><div class="contact-opt-desc">+267 74 000 123</div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="omnilearn.js"></script>
+<script src="sidebar.js"></script>
+<script>
+  document.getElementById('sidebar').innerHTML = buildSidebar(PARENT_NAV, 'parent-help.html', 'Parent Portal');
+  const user = getCurrentUser() || { name: 'Mary Pule', role: 'parent' };
+  populateUserChip(user);
+
+  document.querySelectorAll('.accordion-header').forEach(h => {
+    h.addEventListener('click', () => {
+      const item = h.closest('.accordion-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.accordion-item.open').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('.cat-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const cat = chip.dataset.cat;
+      document.querySelectorAll('#faqList .accordion-item').forEach(item => {
+        item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#faqList .accordion-item').forEach(item => {
+      item.style.display = q === '' || item.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  function renderSentMessages() {
+    const msgs = JSON.parse(localStorage.getItem('parentSentMessages') || '[]');
+    const log = document.getElementById('sentLog');
+    const items = document.getElementById('sentItems');
+    if (!msgs.length) { log.style.display = 'none'; return; }
+    log.style.display = '';
+    items.innerHTML = msgs.slice().reverse().map(m => `<div class="sent-item"><strong style="color:var(--white);font-size:12px;">${m.subject}</strong><div style="margin-top:4px;">${m.text}</div><div class="sent-meta"><span style="color:var(--success)">✓</span> Dispatched · ${m.time}</div></div>`).join('');
+  }
+  renderSentMessages();
+
+  document.getElementById('sendMsgBtn').addEventListener('click', () => {
+    const text = document.getElementById('msgText').value.trim();
+    const subject = document.getElementById('msgSubject').value;
+    if (!text) { showToast('Please type a message before sending.', 'warning'); return; }
+    const msgs = JSON.parse(localStorage.getItem('parentSentMessages') || '[]');
+    const entry = { subject, text, time: new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) };
+    msgs.push(entry);
+    localStorage.setItem('parentSentMessages', JSON.stringify(msgs));
+    localStorage.setItem('parentMessageToTutor', text);
+    document.getElementById('msgText').value = '';
+    renderSentMessages();
+    showToast('Message dispatched! Your tutor has been notified.', 'success');
+  });
+</script>
+</body>
+</html>

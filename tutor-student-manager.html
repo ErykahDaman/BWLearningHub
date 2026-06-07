@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWLearningHub | Student Monitor</title>
+  <link rel="stylesheet" href="studentstyles.css">
+  <style>
+    .page-header { padding:2.5rem 2.5rem 0; max-width:1400px; margin:0 auto; }
+    .page-header h1 { font-family:'Sora',sans-serif; font-size:1.7rem; font-weight:800; margin-bottom:0.3rem; }
+    .page-header p { color:var(--muted); font-size:0.95rem; }
+    .monitor-container { padding:2rem 2.5rem; max-width:1400px; margin:0 auto; }
+
+    /* Summary strip */
+    .summary-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+    .sum-card { background:var(--card-bg); border:1px solid var(--glass-border); border-radius:14px; padding:1.2rem; backdrop-filter:blur(16px); }
+    .sum-val { font-family:'Sora',sans-serif; font-size:1.8rem; font-weight:800; }
+    .sum-label { font-size:0.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; }
+    .sum-sub { font-size:0.78rem; color:#34d399; margin-top:0.25rem; font-weight:600; }
+
+    /* Roster analytics table */
+    .roster-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .roster-search { flex:1; min-width:200px; padding:0.6rem 1rem; background:rgba(10,35,83,0.5); border:1px solid var(--glass-border); border-radius:10px; color:var(--white); font-family:'Nunito',sans-serif; font-size:0.88rem; outline:none; }
+    .roster-search:focus { border-color:var(--indigo); }
+    .roster-search::placeholder { color:var(--muted); }
+
+    .perf-bar { width:80px; height:8px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden; display:inline-block; vertical-align:middle; }
+    .perf-fill { height:100%; border-radius:99px; }
+    .perf-fill.high   { background:linear-gradient(90deg,#34d399,#56E1E9); }
+    .perf-fill.medium { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+    .perf-fill.low    { background:linear-gradient(90deg,#f87171,#ef4444); }
+
+    .risk-badge { display:inline-flex; align-items:center; gap:0.3rem; padding:0.2rem 0.6rem; border-radius:99px; font-size:0.72rem; font-weight:700; }
+    .risk-high    { background:rgba(52,211,153,0.12); color:#34d399; border:1px solid rgba(52,211,153,0.3); }
+    .risk-medium  { background:rgba(251,191,36,0.12); color:#fbbf24; border:1px solid rgba(251,191,36,0.3); }
+    .risk-low     { background:rgba(248,113,113,0.12); color:#f87171; border:1px solid rgba(248,113,113,0.3); }
+
+    /* Expandable row detail */
+    .detail-row { display:none; }
+    .detail-row.open { display:table-row; }
+    .detail-panel { background:rgba(10,35,83,0.4); border-radius:12px; padding:1.25rem; margin:0.5rem 0; }
+    .detail-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1rem; }
+    .detail-stat { text-align:center; }
+    .detail-stat .dval { font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:700; }
+    .detail-stat .dlabel { font-size:0.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; }
+
+    /* Weak areas chips */
+    .weak-chip { display:inline-block; padding:0.25rem 0.6rem; border-radius:7px; font-size:0.75rem; font-weight:700; background:rgba(248,113,113,0.12); color:#f87171; border:1px solid rgba(248,113,113,0.25); margin:0.15rem; }
+    .strong-chip { display:inline-block; padding:0.25rem 0.6rem; border-radius:7px; font-size:0.75rem; font-weight:700; background:rgba(52,211,153,0.1); color:#34d399; border:1px solid rgba(52,211,153,0.2); margin:0.15rem; }
+
+    .intervention-btns { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem; }
+
+    /* Subject performance mini-bars */
+    .subj-mini { display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; margin-bottom:0.35rem; }
+    .subj-mini .slabel { width:80px; color:var(--muted); font-weight:600; }
+    .subj-mini .sval { width:28px; font-weight:700; font-size:0.75rem; text-align:right; }
+  </style>
+</head>
+<body>
+    <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vC1LzKLFjLPy-EqV4rQ3T";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+<div class="page-wrap">
+
+  <nav class="nav-bar">
+    <a href="tutor-dashboard.html" class="nav-logo">
+      <svg class="logo-ring" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="18" ry="18" stroke="url(#lg1)" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="26" ry="9" stroke="url(#lg2)" stroke-width="2" transform="rotate(-20 20 20)"/><circle cx="20" cy="20" r="4" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#56E1E9"/><stop offset="1" stop-color="#5B58EB"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#BB63FF"/><stop offset="1" stop-color="#5B58EB"/></linearGradient></defs></svg>
+      <span class="nav-logo-text">BWLearningHub</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="tutor-subject-builder.html">Subjects</a></li>
+      <li><a href="tutor-content-manager.html">Content</a></li>
+      <li><a href="tutor-assignmenr-creator.html">Assessments</a></li>
+      <li><a href="tutor-enrollment-manager.html">Enrolment</a></li>
+      <li><a href="tutor-student-monitor.html" class="active">Students</a></li>
+      <li><a href="tutor-help.html">Help</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:linear-gradient(135deg,#56E1E9,#5B58EB)">TK</div>
+      <span class="nav-name">Mr. Thabo K.</span>
+    </div>
+  </nav>
+
+  <div class="page-header fade-up">
+    <div class="badge badge-violet" style="margin-bottom:0.75rem;">📊 Performance Roster Analytics</div>
+    <h1>Student Monitor</h1>
+    <p>Track quiz averages, login frequency, weak areas, and trigger interventions in real time.</p>
+  </div>
+
+  <div class="monitor-container">
+
+    <!-- Summary strip -->
+    <div class="summary-strip fade-up-1">
+      <div class="sum-card">
+        <div class="sum-val" id="avgScore">—</div>
+        <div class="sum-label">Cohort Avg Score</div>
+        <div class="sum-sub" id="avgDelta">Loading…</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-val" id="atRiskCount" style="color:#f87171;">—</div>
+        <div class="sum-label">At-Risk Students</div>
+        <div class="sum-sub" style="color:#fbbf24;">Below 50% average</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-val" id="quizzesCompleted">—</div>
+        <div class="sum-label">Quizzes Completed</div>
+        <div class="sum-sub">Across all subjects</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-val" id="activeToday" style="color:var(--cyan);">—</div>
+        <div class="sum-label">Active Today</div>
+        <div class="sum-sub">Students online</div>
+      </div>
+    </div>
+
+    <!-- Roster table -->
+    <div class="glass-card fade-up-2">
+      <div class="roster-header">
+        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;">👥 Student Performance Roster</div>
+        <input type="text" class="roster-search" id="rosterSearch" placeholder="🔍 Search students…" oninput="filterRoster()">
+        <select style="padding:0.55rem 0.8rem;background:rgba(10,35,83,0.5);border:1px solid var(--glass-border);border-radius:9px;color:var(--white);font-size:0.83rem;outline:none;" onchange="sortRoster(this.value)">
+          <option value="name">Sort: Name</option>
+          <option value="avg">Sort: Avg Score</option>
+          <option value="risk">Sort: At Risk First</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Logins</th>
+              <th>Quizzes Done</th>
+              <th>Avg Score</th>
+              <th>Performance</th>
+              <th>Status</th>
+              <th>Expand</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Base student data ──
+  const BASE_STUDENTS = [
+    { id:'sarah',     name:'Sarah Smith',     avatar:'SS', logins:14, quizzes:5, baseAvg:68, subjects:{ Chemistry:74, Physics:62, Mathematics:null, English:null }, weak:['Organic Chemistry','Oxidation States'], strong:['Atomic Structure','Acids & Bases'] },
+    { id:'thabo',     name:'Thabo Molefe',    avatar:'TM', logins:9,  quizzes:3, baseAvg:56, subjects:{ Physics:58, Chemistry:null, Mathematics:null, English:null }, weak:['Refraction','Electromagnetic Waves'], strong:['Forces'] },
+    { id:'keabetswe', name:'Keabetswe Modise',avatar:'KM', logins:22, quizzes:6, baseAvg:87, subjects:{ Chemistry:90, Mathematics:91, English:80 }, weak:[], strong:['Algebra','Bonding','Comprehension'] },
+    { id:'neo',       name:'Neo Dithebe',     avatar:'ND', logins:6,  quizzes:3, baseAvg:44, subjects:{ Chemistry:42 }, weak:['Bonding','Chemical Reactions','Atomic Structure'], strong:[] },
+    { id:'lesedi',    name:'Lesedi Kgosi',    avatar:'LK', logins:11, quizzes:4, baseAvg:71, subjects:{ Physics:74, Mathematics:68 }, weak:['Trigonometry'], strong:['Energy','Mechanics'] },
+    { id:'kagiso',    name:'Kagiso Sithole',  avatar:'KS', logins:18, quizzes:5, baseAvg:79, subjects:{ Chemistry:82, Physics:76, English:79 }, weak:['Redox Reactions'], strong:['Electricity','Grammar'] },
+  ];
+
+  let students = JSON.parse(JSON.stringify(BASE_STUDENTS));
+
+  function getStudents() {
+    // Dynamically update Sarah's average if localStorage has quiz results
+    const sarahQuiz = localStorage.getItem('sarahLatestQuizScore');
+    if (sarahQuiz) {
+      const s = students.find(s => s.id === 'sarah');
+      if (s) {
+        const score = parseInt(sarahQuiz);
+        s.baseAvg = Math.round((s.baseAvg + score) / 2);
+        s.quizzes += 1;
+      }
+    }
+    return students;
+  }
+
+  function getRiskLevel(avg) {
+    if (avg >= 70) return { label:'On Track', cls:'risk-high' };
+    if (avg >= 50) return { label:'Needs Attention', cls:'risk-medium' };
+    return { label:'At Risk', cls:'risk-low' };
+  }
+
+  function getPerfClass(avg) {
+    if (avg >= 70) return 'high';
+    if (avg >= 50) return 'medium';
+    return 'low';
+  }
+
+  let currentFilter = '';
+  let currentSort = 'name';
+
+  function filterRoster() {
+    currentFilter = document.getElementById('rosterSearch').value.toLowerCase();
+    renderRoster();
+  }
+
+  function sortRoster(val) {
+    currentSort = val;
+    renderRoster();
+  }
+
+  function renderRoster() {
+    let data = getStudents().filter(s => s.name.toLowerCase().includes(currentFilter));
+    if (currentSort === 'avg') data.sort((a,b) => b.baseAvg - a.baseAvg);
+    else if (currentSort === 'risk') data.sort((a,b) => a.baseAvg - b.baseAvg);
+    else data.sort((a,b) => a.name.localeCompare(b.name));
+
+    const body = document.getElementById('rosterBody');
+    body.innerHTML = data.flatMap((s, i) => {
+      const risk = getRiskLevel(s.baseAvg);
+      const perfCls = getPerfClass(s.baseAvg);
+      const subjectEntries = Object.entries(s.subjects).filter(([,v]) => v !== null);
+
+      return [
+        `<tr style="cursor:pointer;" onclick="toggleDetail('${s.id}')">
+          <td>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">${s.avatar}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">${s.name}</div>
+                <div style="font-size:0.72rem;color:var(--muted);">${subjectEntries.length} subject${subjectEntries.length!==1?'s':''} enrolled</div>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-family:'Space Mono',monospace;font-size:0.88rem;">${s.logins}</span> <span style="font-size:0.75rem;color:var(--muted);">this month</span></td>
+          <td><span style="font-family:'Space Mono',monospace;font-size:0.88rem;">${s.quizzes}</span></td>
+          <td>
+            <span style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;color:${s.baseAvg>=70?'#34d399':s.baseAvg>=50?'#fbbf24':'#f87171'};">${s.baseAvg}%</span>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div class="perf-bar"><div class="perf-fill ${perfCls}" style="width:${s.baseAvg}%;"></div></div>
+              <span style="font-size:0.75rem;color:var(--muted);">${s.baseAvg}%</span>
+            </div>
+          </td>
+          <td><span class="risk-badge ${risk.cls}">${risk.label}</span></td>
+          <td><span style="color:var(--muted);font-size:0.85rem;" id="arrow_${s.id}">▶</span></td>
+        </tr>`,
+        `<tr class="detail-row" id="detail_${s.id}">
+          <td colspan="7" style="padding:0.5rem 0.5rem 1rem;">
+            <div class="detail-panel">
+              <div style="font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:1rem;color:var(--cyan);">${s.name} – Detailed Analytics</div>
+              <div class="detail-grid">
+                <div class="detail-stat">
+                  <div class="dval" style="color:${s.baseAvg>=70?'#34d399':s.baseAvg>=50?'#fbbf24':'#f87171'};">${s.baseAvg}%</div>
+                  <div class="dlabel">Avg Score</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="dval">${s.logins}</div>
+                  <div class="dlabel">Login Days</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="dval">${s.quizzes}</div>
+                  <div class="dlabel">Quizzes Done</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="dval">${subjectEntries.length}</div>
+                  <div class="dlabel">Subjects</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Subject Scores</div>
+                  ${subjectEntries.map(([sub,score]) => `
+                    <div class="subj-mini">
+                      <span class="slabel">${sub}</span>
+                      <div class="perf-bar" style="flex:1;"><div class="perf-fill ${getPerfClass(score)}" style="width:${score}%;"></div></div>
+                      <span class="sval" style="color:${score>=70?'#34d399':score>=50?'#fbbf24':'#f87171'};">${score}%</span>
+                    </div>
+                  `).join('') || '<div style="color:var(--muted);font-size:0.82rem;">No data yet.</div>'}
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Weak Areas</div>
+                  ${s.weak.length ? s.weak.map(w => `<span class="weak-chip">${w}</span>`).join('') : '<span style="color:var(--muted);font-size:0.82rem;">None detected</span>'}
+                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin:0.75rem 0 0.5rem;">Strong Areas</div>
+                  ${s.strong.length ? s.strong.map(w => `<span class="strong-chip">${w}</span>`).join('') : '<span style="color:var(--muted);font-size:0.82rem;">None detected</span>'}
+                </div>
+              </div>
+              <div class="intervention-btns">
+                <button class="btn-primary" style="font-size:0.8rem;padding:0.5rem 1rem;" onclick="sendRecommendation('${s.id}','${s.name}')">📨 Send Study Recommendation</button>
+                <button class="btn-secondary" style="font-size:0.8rem;padding:0.5rem 1rem;" onclick="flagIntervention('${s.id}','${s.name}')">🚨 Flag for Intervention</button>
+                <a href="tutor-enrollment-manager.html" class="btn-ghost" style="font-size:0.8rem;padding:0.5rem 1rem;">🔑 Manage Enrolment</a>
+              </div>
+            </div>
+          </td>
+        </tr>`
+      ];
+    }).join('');
+
+    updateSummary(data);
+  }
+
+  function toggleDetail(id) {
+    const row = document.getElementById(`detail_${id}`);
+    const arrow = document.getElementById(`arrow_${id}`);
+    const isOpen = row.classList.toggle('open');
+    arrow.textContent = isOpen ? '▼' : '▶';
+    arrow.style.color = isOpen ? 'var(--cyan)' : 'var(--muted)';
+  }
+
+  function updateSummary(data) {
+    const avgs = data.map(s => s.baseAvg);
+    const cohortAvg = Math.round(avgs.reduce((a,b)=>a+b,0) / avgs.length);
+    const atRisk = data.filter(s => s.baseAvg < 50).length;
+    const totalQuizzes = data.reduce((a,s) => a + s.quizzes, 0);
+    const active = data.filter(s => s.logins > 0).length;
+
+    document.getElementById('avgScore').textContent = cohortAvg + '%';
+    document.getElementById('avgDelta').textContent = cohortAvg >= 65 ? '↑ Cohort on track' : '↓ Below target (65%)';
+    document.getElementById('avgDelta').style.color = cohortAvg >= 65 ? '#34d399' : '#f87171';
+    document.getElementById('atRiskCount').textContent = atRisk;
+    document.getElementById('quizzesCompleted').textContent = totalQuizzes;
+    document.getElementById('activeToday').textContent = active;
+  }
+
+  function sendRecommendation(id, name) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
+    const rec = student.weak.length
+      ? `Focus recommendation sent to ${name}: Review "${student.weak[0]}" and "${student.weak[1] || student.weak[0]}" before next quiz.`
+      : `General encouragement sent to ${name}: Keep up the great work!`;
+    localStorage.setItem(`recommendation_${id}`, rec);
+    showToast(`📨 Recommendation sent to ${name}!`);
+  }
+
+  function flagIntervention(id, name) {
+    localStorage.setItem(`intervention_${id}`, JSON.stringify({ name, flaggedAt: new Date().toISOString(), status:'pending' }));
+    showToast(`🚨 ${name} flagged for tutor intervention. Check Help Desk.`);
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.style.color = type === 'error' ? '#f87171' : 'var(--cyan)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  renderRoster();
+</script>
+</body>
+</html>
